@@ -106,6 +106,7 @@ textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:1
   </div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-m="scene" aria-selected="true">Sahneler</button>
+    <button role="tab" data-m="grow" aria-selected="false">Cümle büyüt</button>
     <button role="tab" data-m="ek" aria-selected="false">Ek antrenmanı</button>
     <button role="tab" data-m="mtg" aria-selected="false">Toplantı dili</button>
     <button role="tab" data-m="deb" aria-selected="false">Tartış</button>
@@ -122,6 +123,7 @@ textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:1
 <script>
 {
 const EK={
+ temel:["Temel cümle","özne + fiil + nesne"],
  dik:["-dığım / -diği / -an","isim + that / who / which + özne + fiil"],
  ecek:["-ecek / -acak","will / be going to + fiil"],
  ken:["-ken / -yken","while + özne + was/were + V-ing"],
@@ -144,6 +146,42 @@ const EK={
  cunku:["-dığı için","because + özne + fiil"],
  sonra:["-dıktan sonra","after + özne + V2 / after + V-ing"]
 };
+const TIP={
+ temel:"İngilizcede sıra her zaman özne + fiil + nesne. Türkçedeki gibi fiil sona gitmez: Kitabı okudum → I read the book.",
+ dik:"Türkçede açıklama isimden önce gelir (kaçırdığım uçak). İngilizcede önce isim, sonra açıklama: the plane + that I missed.",
+ ecek:"Gelecek eki fiilin sonunda. İngilizcede fiilden önce will ya da am/is/are going to gelir: kuracağım → I am going to build.",
+ ken:"-ken iki olayı aynı ana bağlar. Süren olay while + was/were + V-ing, araya giren olay V2 ile kurulur.",
+ inca:"-ınca zaman parçasıdır: When / As soon as + özne + fiil, ardından ana cümle. Gelecek anlamında bile when'den sonra will gelmez.",
+ meli:"-malı fiilin sonunda; İngilizcede fiilden önce should / have to / must. Geçmişteki pişmanlık: should have + V3.",
+ ebil:"-ebil yetenek ya da izin: can + yalın fiil. Olumsuzu can't. Rica: Can you...? / Could you...?",
+ mis:"Şimdiye kadarki deneyim: have / has + V3. 'Hiç' → never/ever, 'daha önce' → before (cümle sonunda).",
+ pas:"Edilgen: işi yapanı söylemeyiz, nesneyi başa alırız: be + V3 (was stolen, has been cleaned).",
+ se:"-se şartı başa gelir: If + özne + geniş/şimdiki zaman, sonra ana cümle. If'li tarafta will kullanılmaz.",
+ meden:"'Yapmadan' → without + V-ing. 'Önce' varsa → before + V-ing ya da before + özne + fiil.",
+ ettir:"Başkasına yaptırmak: have + kişi + yalın fiil. Zorlamak: make, izin vermek: let. Olumsuz: Don't let...",
+ icin:"Amaç bildiren 'için' fiilden önce to olur: öğrenmek için → to learn. Genelde cümlenin sonuna gelir.",
+ iyordu:"Geçmişte süren olay: was / were + V-ing. Çoğu zaman araya giren kısa bir V2 olayıyla birlikte kullanılır.",
+ dikca:"Çift 'more' yapısı: The more + özne + fiil, the more ... Sıfat varsa -er: the faster we go.",
+ beri:"Hâlâ süren durum: have been + V-ing. Süre için for (five years), başlangıç için since (2020).",
+ kadar:"until bir zaman parçasıdır: until + özne + geniş zaman (until my lawyer comes). Gelecek anlamı olsa da will gelmez.",
+ dusun:"Türkçede 'düşünüyorum' sonda, İngilizcede başta: I think (that) + cümle. 'Sanmıyorum' → I don't think + olumlu cümle.",
+ ragmen:"Although + tam cümle (although sales are strong); despite + isim ya da V-ing (despite the rain).",
+ yerine:"instead of'tan sonra fiil -ing alır: kesmek yerine → instead of cutting.",
+ cunku:"-dığı için sebep bildirir: because + özne + fiil. İngilizcede genelde ana cümleden sonra gelir.",
+ sonra:"-dıktan sonra → After + özne + V2, ardından ana cümle. Kısa hali: after + V-ing (after installing)."
+};
+const tipOf=k=>TIP[k]||"Bu bir toplantı kalıbı: kelime kelime çevirme, kalıbı bütün olarak söyle ve tonlamasını taklit et.";
+const G=[
+{n:"Kitap",s:[["Kitabı okudum.","I read the book.","temel"],["Öner{diğin} kitabı okudum.","I read the book that you recommended.","dik"],["Tatilde{yken} önerdiğin kitabı okudum.","While I was on holiday, I read the book that you recommended.","ken"]]},
+{n:"Ertelenen toplantı",s:[["Toplantıyı erteledik.","We postponed the meeting.","temel"],["Müşteri geleme{yeceği için} toplantıyı erteledik.","We postponed the meeting because the client can't come.","cunku"],["Müşteri gelemeyeceği için yarın yapa{cağımız} toplantıyı erteledik.","We postponed the meeting that we were going to have tomorrow because the client can't come.","dik"]]},
+{n:"Rapor",s:[["Raporu gönderdim.","I sent the report.","temel"],["Raporu kontrol et{tikten sonra} gönderdim.","After I checked the report, I sent it.","sonra"],["Ekibin hazırla{dığı} raporu kontrol ettikten sonra gönderdim.","After I checked the report that the team prepared, I sent it.","dik"]]},
+{n:"Yeni iş",s:[["Yeni bir iş arıyorum.","I am looking for a new job.","temel"],["Daha çok kazan{mak için} yeni bir iş arıyorum.","I am looking for a new job to earn more.","icin"],["Üç ay{dır} daha çok kazanmak için yeni bir iş arıyorum.","I have been looking for a new job to earn more for three months.","beri"]]},
+{n:"Geciken proje",s:[["Proje gecikti.","The project was delayed.","pas"],["Testler uzun sür{düğü için} proje gecikti.","The project was delayed because the tests took a long time.","cunku"],["Dikkatli planla{mamıza rağmen} testler uzun sürdüğü için proje gecikti.","Although we planned carefully, the project was delayed because the tests took a long time.","ragmen"]]},
+{n:"Sabah koşusu",s:[["Her sabah koşuyorum.","I run every morning.","temel"],["Daha sağlıklı ol{mak için} her sabah koşuyorum.","I run every morning to be healthier.","icin"],["Koş{tukça} kendimi daha iyi hissediyorum.","The more I run, the better I feel.","dikca"]]},
+{n:"E-posta",s:[["Size bir e-posta gönderdim.","I sent you an email.","temel"],["Dün konuş{tuğumuz} konu hakkında size bir e-posta gönderdim.","I sent you an email about the topic that we talked about yesterday.","dik"],["Cevap ver{ebilirseniz} sevinirim.","I would be happy if you could reply.","se"]]},
+{n:"Sunum",s:[["Sunumu hazırlıyorum.","I am preparing the presentation.","temel"],["Müdürün iste{diği} sunumu hazırlıyorum.","I am preparing the presentation that the manager asked for.","dik"],["Toplantı başla{madan önce} müdürün istediği sunumu bitirmeliyim.","I have to finish the presentation that the manager asked for before the meeting starts.","meden"]]}
+];
+const GI=[];G.forEach((c,ci)=>c.s.forEach((x,j)=>GI.push({si:0,l:["Y",x[0],x[1],x[2]],k:"g"+ci+"."+j,lab:"Cümle büyüt · "+c.n+" · adım "+(j+1)+"/"+c.s.length,ci,j})));
 const F={
  f_opin:["Fikir belirtme","In my opinion... / I believe... / From my point of view..."],
  f_agree:["Katılma","I completely agree. / That's a good point. / Exactly."],
@@ -424,14 +462,25 @@ function task(box,item,next,label){
  const[_,tr,en,ek]=item.l;const sc=S[item.si];
  box.innerHTML=`<div class="row"><span class="tag">${esc(EK[ek][0])}</span><span class="note">${esc(label||item.lab||sc.g+" · "+sc.n)}</span></div>
  <div class="tr">${markTr(tr)}</div>
- <div class="row"><button class="btn sm" id="hb">İpucu</button></div><div id="hn"></div>
+ <div class="row"><button class="btn sm" id="hb">İpucu (1/4)</button></div><div id="hn" style="display:grid;gap:8px"></div>
  <textarea id="ans" placeholder="İngilizcesini söyle ya da yaz…" aria-label="Cevabın"></textarea>
  <div class="row"><button class="btn s mic" id="mic">Konuş</button><button class="btn p" id="chk">Kontrol et</button><button class="btn" id="show">Cevabı göster</button></div>
  <div class="note" id="mn"></div><div class="res" id="res"></div>`;
  const q=s=>box.querySelector(s);let counted=false;
- q("#hb").onclick=()=>{q("#hn").innerHTML=`<div class="hint"><b>${esc(EK[ek][0])}</b> → ${esc(EK[ek][1])}</div>`};
+ let hl=0;const used=[];const words=en.split(/\s+/);
+ const bank=words.map((w,i)=>[w,i]);for(let i=bank.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bank[i],bank[j]]=[bank[j],bank[i]]}
+ if(bank.length>2&&bank.every((b,i)=>b[1]==i))bank.push(bank.shift());
+ const skel=()=>words.map(w=>w.replace(/[A-Za-z]+/g,m=>m[0]+"_".repeat(Math.max(m.length-1,1)))).join(" ");
+ const hints=()=>{const h=[`<div class="hint"><b>Ek → yapı:</b> ${esc(EK[ek][0])} → ${esc(EK[ek][1])}<br>${esc(tipOf(ek))}</div>`];
+  if(hl>1)h.push(`<div class="hint"><b>İskelet (${words.length} kelime):</b> <span style="font-family:ui-monospace,monospace;overflow-wrap:anywhere">${esc(skel())}</span></div>`);
+  if(hl>2)h.push(`<div class="hint"><b>Kelimeleri sırala:</b> dokundukça cevaba eklenir.<div class="row" style="margin-top:8px">${bank.map(([w,i])=>`<button class="btn sm wbw" data-i="${i}" ${used.includes(i)?"disabled style=\"opacity:.35\"":""}>${esc(w)}</button>`).join("")}<button class="btn sm s" id="wu">Geri al</button></div></div>`);
+  if(hl>3)h.push(`<div class="hint"><b>Başlangıç:</b> ${esc(words.slice(0,Math.ceil(words.length/2)).join(" "))} …</div>`);
+  q("#hn").innerHTML=h.join("");
+  box.querySelectorAll(".wbw").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;used.push(i);q("#ans").value=(q("#ans").value.trim()+" "+words[i]).trim();hints()});
+  const u=q("#wu");if(u)u.onclick=()=>{if(!used.length)return;used.pop();const a=q("#ans").value.trim().split(/\s+/);a.pop();q("#ans").value=a.join(" ");hints()}};
+ q("#hb").onclick=()=>{hl++;hints();if(hl>=4)q("#hb").remove();else q("#hb").textContent=`Sonraki ipucu (${hl+1}/4)`};
  q("#mic").onclick=e=>listen(e.target,t=>{q("#ans").value=t;check()},q("#mn"));
- const reveal=(v)=>{q("#res").innerHTML=`${v||""}<div class="en">${esc(en)}</div>
+ const reveal=(v)=>{q("#res").innerHTML=`${v||""}<div class="en">${esc(en)}</div><div class="hint"><b>Neden böyle?</b> ${esc(tipOf(ek))}</div>
   <div class="row"><button class="btn sm" id="p1">Dinle</button><button class="btn sm" id="p2">Yavaş dinle</button><button class="btn sm" id="p3">Gölgele ×3</button>${counted?'<button class="btn sm" id="fix">Bence doğru</button>':""}<button class="btn p" id="nx">Devam</button></div>
   <div class="note">Gölgele: cümleyi duyarken aynı anda sesli tekrar et.</div>`;
   q("#p1").onclick=()=>say(en);q("#p2").onclick=()=>say(en,1);
@@ -440,8 +489,8 @@ function task(box,item,next,label){
   q("#nx").onclick=next;say(en)};
  const check=()=>{const v=q("#ans").value.trim();if(!v){q("#mn").textContent="Önce bir cevap söyle ya da yaz.";return}
   const r=cmp(en,v),good=r.score>=.85;
-  if(!counted){counted=true;record(ek,good,item.k)}
-  const msg=good?"Harika, doğru!":r.score>=.6?"Çok yakın, eksik kelimelere bak.":"Tekrar deneyelim.";
+  if(!counted){counted=true;record(ek,good,item.k);if(good&&hl>=3&&item.k){st.miss[item.k]=(st.miss[item.k]||0)+1;save();stats()}}
+  const msg=good&&hl>=3?"Doğru! İpucuyla kurdun, bu cümle tekrar listene eklendi.":good?"Harika, doğru!":r.score>=.6?"Çok yakın, eksik kelimelere bak.":"Tekrar deneyelim.";
   reveal(`<div class="verdict" style="color:var(--${good?"ok":"bad"})">${msg}</div><div>${r.html}</div>`)};
  q("#chk").onclick=check;
  q("#show").onclick=()=>{if(!counted){counted=true;record(ek,false,item.k)}reveal()};
@@ -467,10 +516,10 @@ function scene(){
   task(cue,item,()=>{const d=document.createElement("div");d.className="ln";d.innerHTML=`<div class="who you">Sen</div><div>${esc(item.l[2])}</div>`;sc.appendChild(d);pos++;step()},"Senin repliğin");
  };step()}
 function ekMode(){
- const all=[...YOU,...PI()],mc=all.filter(x=>st.miss[x.k]).length;
+ const all=[...YOU,...GI,...PI()],mc=all.filter(x=>st.miss[x.k]).length;
  if(ekSel=="miss"&&!mc)ekSel="dik";
  chips([...(mc?[["miss","Hatalarım",String(mc)]]:[]),...Object.keys(EK).filter(k=>!F[k]).map(k=>[k,EK[k][0],(st.ek[k]?st.ek[k][0]+"/"+st.ek[k][1]:"")])],ekSel,k=>{ekSel=k;ekMode()});
- const miss=ekSel=="miss",pool=miss?all.filter(x=>st.miss[x.k]):YOU.filter(x=>x.l[3]==ekSel);let last=-1;
+ const miss=ekSel=="miss",pool=miss?all.filter(x=>st.miss[x.k]):[...YOU,...GI].filter(x=>x.l[3]==ekSel);let last=-1;
  $("view").innerHTML=miss?`<div class="grid"><div><h2 style="font-size:28px">Hatalarım</h2><p class="sh">Yanlış yaptığın ya da cevabına baktığın cümleler. Doğru söyledikçe listeden düşer.</p></div><div class="cue" id="cue"></div></div>`
  :`<div class="grid"><div><h2 style="font-size:28px">${esc(EK[ekSel][0])}</h2><div class="hint" style="margin-top:12px;font-size:17px">${esc(EK[ekSel][1])}</div><p class="note">Bu ekin geçtiği ${pool.length} cümle farklı sahnelerden karışık gelir. Daha önce yanlış yaptıkların daha sık çıkar.</p></div><div class="cue" id="cue"></div></div>`;
  const go=()=>{const cur=miss?all.filter(x=>st.miss[x.k]):pool;if(!cur.length){$("cue").innerHTML='<div class="done">Tekrar listen bitti.</div><p class="note">Hepsini doğru söyledin.</p>';return}
@@ -487,6 +536,16 @@ function dict(){
    q("#res").innerHTML=`<div class="verdict" style="color:var(--${good?"ok":"bad"})">${good?"Kulakların sağlam!":"Kaçırdığın kelimeler işaretli."}</div><div>${r.html}</div>${it.l[0]=="Y"?`<div class="tr" style="font-size:20px">${markTr(it.l[1])}</div>`:""}<div class="row"><button class="btn p" id="nx">Sıradaki</button></div>`;
    q("#nx").onclick=go;q("#chk").remove()};
   q("#ans").onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();q("#chk")&&q("#chk").click()}}};go()}
+let gC=0;
+function grow(){
+ chips(G.map((c,i)=>[i,c.n,""]),gC,k=>{gC=+k;grow()});
+ const c=G[gC],items=GI.filter(x=>x.ci==gC);let j=0;
+ $("view").innerHTML=`<div class="grid"><div><h2 style="font-size:28px">Cümle büyüt: ${esc(c.n)}</h2><p class="sh">Kısa cümleden başla, her adımda bir ek ekle. Türkçede ekler cümleyi büyütür; İngilizcede her ek yeni bir parçaya dönüşür. Önce kendin dene, takılınca ipuçlarını sırayla aç.</p><div class="script" id="bl"></div></div><div class="cue" id="cue"></div></div>`;
+ const step=()=>{if(j>=items.length){const fin=items[items.length-1].l[2];
+   $("cue").innerHTML=`<div class="done">Cümle tamam.</div><div class="en">${esc(fin)}</div><div class="row"><button class="btn" id="fl">Bütün cümleyi dinle</button><button class="btn" id="re">Tekrar</button><button class="btn p" id="nc">Sıradaki cümle</button></div>`;
+   $("fl").onclick=()=>say(fin);$("re").onclick=grow;$("nc").onclick=()=>{gC=(gC+1)%G.length;grow()};say(fin);return}
+  const it=items[j];task($("cue"),it,()=>{const d=document.createElement("div");d.className="ln";d.innerHTML=`<div class="who you">Adım ${j+1}</div><div>${markTr(it.l[1])}</div><div class="en" style="font-size:16px">${esc(it.l[2])}</div>`;$("bl").appendChild(d);j++;step()},"Adım "+(j+1)+"/"+items.length)};
+ step()}
 let mSel="all";
 function mtg(){
  const keys=Object.keys(F);
@@ -586,7 +645,7 @@ function prof(){
 }
 function setProf(k){D.active=k;st=D.profiles[k];persist();profSel();stats();render()}
 function tab(m){mode=m;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.m==m));render()}
-function render(){stopT();window.speechSynthesis&&speechSynthesis.cancel();({scene,ek:ekMode,dict,mtg,deb,prof})[mode]()}
+function render(){stopT();window.speechSynthesis&&speechSynthesis.cancel();({scene,ek:ekMode,dict,mtg,deb,prof,grow})[mode]()}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x==b));render()});
 $("prof").onchange=e=>setProf(e.target.value);profSel();stats();render();
 }
