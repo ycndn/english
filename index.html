@@ -77,6 +77,16 @@ textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:1
 .prep b{color:var(--acc);margin-right:6px}
 .kw{display:inline-block;margin:0 6px 6px 0;padding:3px 10px;border-radius:999px;font-size:14px;border:1px solid var(--line)}
 .kw.y{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);border-color:transparent}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px;align-content:start}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--acc)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.days{display:flex;gap:4px;align-items:end;height:70px}
+.days i{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px}
+.pc input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.pc label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.ok{color:var(--ok)}.err{color:var(--bad)}
 .model{border-left:3px solid var(--ok);padding:8px 14px}
 @media(prefers-reduced-motion:reduce){.txt{transition:none}}
 </style>
@@ -89,6 +99,7 @@ textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:1
       <p class="sub">Türkçe ekini fark et, İngilizce yapıya çevir, sesli söyle, dinle, tekrar et.</p>
     </div>
     <div class="set">
+      <label>Profil<select id="prof"></select></label>
       <label>Hız<select id="rate"><option value=".7">Yavaş</option><option value=".85" selected>Orta</option><option value="1">Normal</option></select></label>
       <label>Ses<select id="voice"></select></label>
     </div>
@@ -99,6 +110,7 @@ textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:1
     <button role="tab" data-m="mtg" aria-selected="false">Toplantı dili</button>
     <button role="tab" data-m="deb" aria-selected="false">Tartış</button>
     <button role="tab" data-m="dict" aria-selected="false">Dinle ve yaz</button>
+    <button role="tab" data-m="prof" aria-selected="false">Profil</button>
   </nav>
 </header>
 <main>
@@ -170,6 +182,7 @@ const P=[
 ["f_sum","O zaman sonraki adımlar şunlar.","So, the next steps are these."],
 ["f_sum","Bunu bir sonraki toplantıda tekrar konuşalım.","Let's discuss this again in the next meeting."]
 ];
+const PI=()=>P.map((p,i)=>({si:0,l:["Y",p[1],p[2],p[0]],k:"p"+i,lab:"Toplantıda bunu söylemek istiyorsun"}));
 const T=[
 {s:"Uzaktan çalışma",tr:"Uzaktan çalışma ofisten daha verimli mi?",en:"Is remote work more productive than working in the office?",opp:["But without the office, people lose team spirit.","Managers can't really see who is working hard at home.","Juniors learn much faster when they sit next to experienced people."],model:"In my opinion, remote work is more productive for focused tasks, because people lose less time commuting and they have fewer interruptions. For example, in my last project we finished deep work much faster at home. That's why I think a hybrid model, with office days for teamwork, works best."},
 {s:"Yapay zekâ ve işler",tr:"Yapay zekâ işlerimizi elimizden alacak mı?",en:"Will AI take our jobs?",opp:["AI can already write code and reports, so many jobs will disappear.","Companies will always choose the cheaper option.","Learning new skills takes years, but AI improves every month."],model:"I don't think AI will take most jobs, but it will change them. The main reason is that AI is good at tasks, not at whole jobs. For instance, it can write a first draft, but someone still has to decide what is right for the customer. So, people who learn to use AI will replace people who don't."},
@@ -326,19 +339,55 @@ const S=[
 ["Y","Kullanıcıların en az kullan{dığı} raporlama ekranını erteleyelim.","Let's postpone the reporting screen that users use the least.","dik"]]}
 ];
 const ALL=[];S.forEach((s,si)=>s.l.forEach((l,li)=>ALL.push({si,li,l})));
-const YOU=ALL.filter(x=>x.l[0]=="Y");
+const YOU=ALL.filter(x=>x.l[0]=="Y");YOU.forEach(x=>x.k="s"+x.si+"."+x.li);
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const markTr=t=>esc(t).replace(/\{(.+?)\}/g,"<mark>$1</mark>");
-let st={ok:0,tot:0,ek:{}};
-try{st=JSON.parse(localStorage.getItem("ekst"))||st}catch(e){}
-const save=()=>{try{localStorage.setItem("ekst",JSON.stringify(st))}catch(e){}};
-function record(ek,good){st.tot++;if(good)st.ok++;if(ek){const e=st.ek[ek]||(st.ek[ek]=[0,0]);e[1]++;if(good)e[0]++}save();stats()}
+const KEYD="ekstudyo.v1",today=()=>new Date().toLocaleDateString("sv");
+const freshP=n=>({name:n,ok:0,tot:0,ek:{},days:{},miss:{},deb:[]});
+let D=null;try{D=JSON.parse(localStorage.getItem(KEYD))}catch(e){}
+if(!D||D.app!="ek-studyo"){D={app:"ek-studyo",schema:1,active:"YC",gh:{repo:"ycndn/spor-yedek",path:"english/ek-studyo.json",token:"",lastAt:null,err:null,dirty:false},profiles:{YC:freshP("YC"),YHC:freshP("YHC")}};
+ try{const o=JSON.parse(localStorage.getItem("ekst"));if(o&&o.tot)Object.assign(D.profiles.YC,{ok:o.ok,tot:o.tot,ek:o.ek||{}})}catch(e){}}
+const fixP=p=>Object.assign(freshP(p&&p.name||"?"),p||{});
+for(const k in D.profiles)D.profiles[k]=fixP(D.profiles[k]);
+if(!D.profiles[D.active])D.active=Object.keys(D.profiles)[0];
+let st=D.profiles[D.active];
+const persist=()=>{try{localStorage.setItem(KEYD,JSON.stringify(D))}catch(e){}};
+const save=()=>{D.gh.dirty=true;persist();autoSync()};
+const day=()=>st.days[today()]||(st.days[today()]={ok:0,tot:0});
+function record(ek,good,key){st.tot++;if(good)st.ok++;const d=day();d.tot++;if(good)d.ok++;
+ if(ek){const e=st.ek[ek]||(st.ek[ek]=[0,0]);e[1]++;if(good)e[0]++}
+ if(key){if(good){if(st.miss[key]&&--st.miss[key]<=0)delete st.miss[key]}else st.miss[key]=(st.miss[key]||0)+1}
+ save();stats()}
+function fixRec(ek,key){st.ok++;day().ok++;if(st.ek[ek])st.ek[ek][0]++;if(key)delete st.miss[key];save();stats()}
+function streak(){let n=0;const d=new Date();if(!st.days[today()])d.setDate(d.getDate()-1);while(st.days[d.toLocaleDateString("sv")]){n++;d.setDate(d.getDate()-1)}return n}
 function stats(){
  let weak="",wr=2;
- for(const k in st.ek){const[a,b]=st.ek[k];if(b>=2&&a/b<wr){wr=a/b;weak=EK[k][0]}}
- $("stats").innerHTML=`<span>Doğru: <b>${st.ok}</b> / ${st.tot}</span>`+(weak?`<span>En çok zorlandığın ek: <b>${esc(weak)}</b></span>`:"")+`<span>${YOU.length} cümle · ${S.length} sahne · ${Object.keys(EK).length-Object.keys(F).length} ek · ${P.length} toplantı kalıbı · ${T.length} tartışma konusu</span>`;
+ for(const k in st.ek){const[a,b]=st.ek[k];if(b>=2&&a/b<wr){wr=a/b;weak=EK[k]?EK[k][0]:""}}
+ const td=st.days[today()]||{ok:0,tot:0},mc=Object.keys(st.miss).length;
+ $("stats").innerHTML=`<span><b>${esc(st.name)}</b></span><span>Bugün: <b>${td.ok}</b> / ${td.tot}</span><span>Seri: <b>${streak()}</b> gün</span><span>Toplam doğru: <b>${st.ok}</b> / ${st.tot}</span>`+(mc?`<span>Tekrar bekleyen: <b>${mc}</b></span>`:"")+(weak?`<span>En çok zorlandığın: <b>${esc(weak)}</b></span>`:"");
 }
+/* github yedek */
+let syncT=null;
+const ghH=t=>({Authorization:"Bearer "+t,Accept:"application/vnd.github+json"});
+const ghUrl=()=>`https://api.github.com/repos/${D.gh.repo}/contents/${D.gh.path.split("/").map(encodeURIComponent).join("/")}`;
+const exportData=()=>JSON.stringify({app:"ek-studyo",schema:1,exportedAt:new Date().toISOString(),profiles:D.profiles},null,1);
+function autoSync(){if(!D.gh.token||syncT)return;syncT=setTimeout(()=>{syncT=null;ghPush().catch(()=>{})},60000)}
+async function ghPush(){
+ if(!/^[\w.-]+\/[\w.-]+$/.test(D.gh.repo))throw new Error("Depo adı kullanıcı/depo biçiminde olmalı");
+ try{const g=await fetch(ghUrl(),{headers:ghH(D.gh.token),cache:"no-store"});let sha;
+  if(g.ok)sha=(await g.json()).sha;else if(g.status!=404)throw new Error(g.status==401?"Anahtar geçersiz":g.status==403?"Anahtarın bu depoya yazma izni yok":"GitHub hatası "+g.status);
+  const content=btoa(unescape(encodeURIComponent(exportData())));
+  const r=await fetch(ghUrl(),{method:"PUT",headers:{...ghH(D.gh.token),"Content-Type":"application/json"},body:JSON.stringify({message:"İngilizce yedeği "+new Date().toISOString().slice(0,16),content,...(sha?{sha}:{})})});
+  if(!r.ok)throw new Error(r.status==404?"Depo bulunamadı ya da anahtarın erişimi yok":"Yedeklenemedi ("+r.status+")");
+  D.gh.lastAt=new Date().toISOString();D.gh.err=null;D.gh.dirty=false;persist()}
+ catch(e){D.gh.err=e.message;persist();throw e}}
+async function ghPull(){const r=await fetch(ghUrl(),{headers:{...ghH(D.gh.token),Accept:"application/vnd.github.raw+json"},cache:"no-store"});
+ if(!r.ok)throw new Error(r.status==404?"Bu depoda henüz yedek yok":"Okunamadı ("+r.status+")");return r.text()}
+function loadData(txt){const o=JSON.parse(txt);if(!o||o.app!="ek-studyo"||!o.profiles)throw new Error("Bu dosya Ek Stüdyosu'na ait değil");
+ for(const k in o.profiles)D.profiles[k]=fixP(o.profiles[k]);if(!D.profiles[D.active])D.active=Object.keys(D.profiles)[0];st=D.profiles[D.active];persist();profSel();stats()}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&D.gh.dirty&&D.gh.token)ghPush().catch(()=>{})});
+function profSel(){$("prof").innerHTML=Object.keys(D.profiles).map(k=>`<option value="${esc(k)}" ${k==D.active?"selected":""}>${esc(D.profiles[k].name)}</option>`).join("")}
 /* speech */
 let voices=[];
 function loadVoices(){voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
@@ -373,7 +422,7 @@ function cmp(target,said){
 /* answer card */
 function task(box,item,next,label){
  const[_,tr,en,ek]=item.l;const sc=S[item.si];
- box.innerHTML=`<div class="row"><span class="tag">${esc(EK[ek][0])}</span><span class="note">${esc(label||sc.g+" · "+sc.n)}</span></div>
+ box.innerHTML=`<div class="row"><span class="tag">${esc(EK[ek][0])}</span><span class="note">${esc(label||item.lab||sc.g+" · "+sc.n)}</span></div>
  <div class="tr">${markTr(tr)}</div>
  <div class="row"><button class="btn sm" id="hb">İpucu</button></div><div id="hn"></div>
  <textarea id="ans" placeholder="İngilizcesini söyle ya da yaz…" aria-label="Cevabın"></textarea>
@@ -387,15 +436,15 @@ function task(box,item,next,label){
   <div class="note">Gölgele: cümleyi duyarken aynı anda sesli tekrar et.</div>`;
   q("#p1").onclick=()=>say(en);q("#p2").onclick=()=>say(en,1);
   q("#p3").onclick=()=>{let c=0;const go=()=>{say(en,c==0);c++;if(c<3)setTimeout(go,en.length*95+900)};go()};
-  const f=q("#fix");if(f)f.onclick=()=>{st.ok++;if(st.ek[ek])st.ek[ek][0]++;save();stats();f.remove()};
+  const f=q("#fix");if(f)f.onclick=()=>{fixRec(ek,item.k);f.remove()};
   q("#nx").onclick=next;say(en)};
  const check=()=>{const v=q("#ans").value.trim();if(!v){q("#mn").textContent="Önce bir cevap söyle ya da yaz.";return}
   const r=cmp(en,v),good=r.score>=.85;
-  if(!counted){counted=true;record(ek,good)}
+  if(!counted){counted=true;record(ek,good,item.k)}
   const msg=good?"Harika, doğru!":r.score>=.6?"Çok yakın, eksik kelimelere bak.":"Tekrar deneyelim.";
   reveal(`<div class="verdict" style="color:var(--${good?"ok":"bad"})">${msg}</div><div>${r.html}</div>`)};
  q("#chk").onclick=check;
- q("#show").onclick=()=>{if(!counted){counted=true;record(ek,false)}reveal()};
+ q("#show").onclick=()=>{if(!counted){counted=true;record(ek,false,item.k)}reveal()};
  q("#ans").onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();check()}};
 }
 /* modes */
@@ -418,10 +467,15 @@ function scene(){
   task(cue,item,()=>{const d=document.createElement("div");d.className="ln";d.innerHTML=`<div class="who you">Sen</div><div>${esc(item.l[2])}</div>`;sc.appendChild(d);pos++;step()},"Senin repliğin");
  };step()}
 function ekMode(){
- chips(Object.keys(EK).filter(k=>!F[k]).map(k=>[k,EK[k][0],(st.ek[k]?st.ek[k][0]+"/"+st.ek[k][1]:"")]),ekSel,k=>{ekSel=k;ekMode()});
- const pool=YOU.filter(x=>x.l[3]==ekSel);let last=-1;
- $("view").innerHTML=`<div class="grid"><div><h2 style="font-size:28px">${esc(EK[ekSel][0])}</h2><div class="hint" style="margin-top:12px;font-size:17px">${esc(EK[ekSel][1])}</div><p class="note">Bu ekin geçtiği ${pool.length} cümle farklı sahnelerden karışık gelir.</p></div><div class="cue" id="cue"></div></div>`;
- const go=()=>{let i;do{i=Math.floor(Math.random()*pool.length)}while(pool.length>1&&i==last);last=i;task($("cue"),pool[i],go)};go()}
+ const all=[...YOU,...PI()],mc=all.filter(x=>st.miss[x.k]).length;
+ if(ekSel=="miss"&&!mc)ekSel="dik";
+ chips([...(mc?[["miss","Hatalarım",String(mc)]]:[]),...Object.keys(EK).filter(k=>!F[k]).map(k=>[k,EK[k][0],(st.ek[k]?st.ek[k][0]+"/"+st.ek[k][1]:"")])],ekSel,k=>{ekSel=k;ekMode()});
+ const miss=ekSel=="miss",pool=miss?all.filter(x=>st.miss[x.k]):YOU.filter(x=>x.l[3]==ekSel);let last=-1;
+ $("view").innerHTML=miss?`<div class="grid"><div><h2 style="font-size:28px">Hatalarım</h2><p class="sh">Yanlış yaptığın ya da cevabına baktığın cümleler. Doğru söyledikçe listeden düşer.</p></div><div class="cue" id="cue"></div></div>`
+ :`<div class="grid"><div><h2 style="font-size:28px">${esc(EK[ekSel][0])}</h2><div class="hint" style="margin-top:12px;font-size:17px">${esc(EK[ekSel][1])}</div><p class="note">Bu ekin geçtiği ${pool.length} cümle farklı sahnelerden karışık gelir. Daha önce yanlış yaptıkların daha sık çıkar.</p></div><div class="cue" id="cue"></div></div>`;
+ const go=()=>{const cur=miss?all.filter(x=>st.miss[x.k]):pool;if(!cur.length){$("cue").innerHTML='<div class="done">Tekrar listen bitti.</div><p class="note">Hepsini doğru söyledin.</p>';return}
+  const mp=cur.filter(x=>st.miss[x.k]);const src=!miss&&mp.length&&Math.random()<.4?mp:cur;
+  let i;do{i=Math.floor(Math.random()*src.length)}while(src.length>1&&src[i]===last);last=src[i];task($("cue"),src[i],go)};go()}
 function dict(){
  $("chips").innerHTML="";
  $("view").innerHTML=`<div class="grid"><div><h2 style="font-size:28px">Dinle ve yaz</h2><p class="sh">Cümleyi dinle, duyduğunu yaz. Senin repliklerin çıkarsa Türkçesini ve ekini de görürsün.</p></div><div class="cue" id="cue"></div></div>`;
@@ -429,7 +483,7 @@ function dict(){
   $("cue").innerHTML=`<div class="note">${esc(s.g+" · "+s.n)}</div><div class="row"><button class="btn s" id="p1">Dinle</button><button class="btn" id="p2">Yavaş dinle</button></div>
   <textarea id="ans" placeholder="Duyduğunu yaz…" aria-label="Duyduğun cümle"></textarea><div class="row"><button class="btn p" id="chk">Kontrol et</button></div><div class="res" id="res"></div>`;
   const q=x=>$("cue").querySelector(x);q("#p1").onclick=()=>say(en);q("#p2").onclick=()=>say(en,1);say(en);
-  q("#chk").onclick=()=>{const r=cmp(en,q("#ans").value),good=r.score>=.9;record(it.l[3],good);
+  q("#chk").onclick=()=>{const r=cmp(en,q("#ans").value),good=r.score>=.9;record(it.l[3],good,null);
    q("#res").innerHTML=`<div class="verdict" style="color:var(--${good?"ok":"bad"})">${good?"Kulakların sağlam!":"Kaçırdığın kelimeler işaretli."}</div><div>${r.html}</div>${it.l[0]=="Y"?`<div class="tr" style="font-size:20px">${markTr(it.l[1])}</div>`:""}<div class="row"><button class="btn p" id="nx">Sıradaki</button></div>`;
    q("#nx").onclick=go;q("#chk").remove()};
   q("#ans").onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();q("#chk")&&q("#chk").click()}}};go()}
@@ -437,12 +491,11 @@ let mSel="all";
 function mtg(){
  const keys=Object.keys(F);
  chips([["all","Karışık",""],...keys.map(k=>[k,F[k][0],""])],mSel,k=>{mSel=k;mtg()});
- const pool=P.filter(p=>mSel=="all"||p[0]==mSel);let last=-1;
+ const pool=PI().filter(p=>mSel=="all"||p.l[3]==mSel);let last=-1;
  const ref=(mSel=="all"?keys:[mSel]).map(k=>`<div><b>${esc(F[k][0])}</b> ${esc(F[k][1])}</div>`).join("");
  $("view").innerHTML=`<div class="grid"><div><h2 style="font-size:28px">Toplantı dili</h2><p class="sh">Toplantıda konuşmayı akıcı yapan hazır kalıplar. Türkçe niyeti gör, İngilizce kalıbı hızlıca söyle. Hedef: düşünmeden ağzından çıkması.</p><div class="prep">${ref}</div></div><div class="cue" id="cue"></div></div>`;
- const go=()=>{let i;do{i=Math.floor(Math.random()*pool.length)}while(pool.length>1&&i==last);last=i;const p=pool[i];
-  task($("cue"),{si:0,l:["Y",p[1],p[2],p[0]]},go,"Toplantıda bunu söylemek istiyorsun")};go()}
-let tSel=0,stopT=()=>{};
+ const go=()=>{let i;do{i=Math.floor(Math.random()*pool.length)}while(pool.length>1&&i==last);last=i;task($("cue"),pool[i],go)};go()}
+let tSel=0,stopT=()=>{},acc=null;
 const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 function countdown(el,sec,end){let t=sec;el.textContent=fmt(t);const id=setInterval(()=>{t--;el.textContent=fmt(Math.max(t,0));if(t<=0){clearInterval(id);end()}},1000);return()=>clearInterval(id)}
 function liveRec(out,note){
@@ -454,6 +507,7 @@ function liveRec(out,note){
 function feedback(text,secs){
  const w=norm(text),n=w.length,joined=" "+w.join(" ")+" ";
  const used=KEY.filter(k=>joined.includes(" "+norm(k).join(" ")+" "));
+ if(acc){acc.w+=n;acc.s+=secs;used.forEach(k=>acc.k.add(k))}
  if(!n)return`<div class="note">Metin yok. Kendine sor: Fikrimi söyledim mi? Sebep verdim mi? Örnek verdim mi? Sonuçla bağladım mı?</div>`;
  const wpm=Math.round(n/Math.max(secs,1)*60);
  return`<div><b>${n}</b> kelime · yaklaşık <b>${wpm}</b> kelime/dk <span class="note">(toplantıda rahat tempo 100–140)</span></div>
@@ -473,7 +527,7 @@ function deb(){
  const t=T[tSel];
  $("view").innerHTML=`<div class="grid"><div><h2 style="font-size:28px">${esc(t.tr)}</h2><p class="sh">Önce 60 saniye görüşünü anlat, sonra üç karşı görüşe cevap ver, en sonda özetle. Bu iskeleti kullan:</p>
  <div class="prep"><div><b>Görüş</b>In my opinion... / I believe...</div><div><b>Sebep</b>because... / The main reason is...</div><div><b>Örnek</b>For example... / For instance...</div><div><b>Sonuç</b>That's why I think... / So...</div><div><b>Karşı görüşe</b>I see your point, but... / It's true that..., however...</div></div></div><div class="cue" id="cue"></div></div>`;
- const cue=$("cue");let oi=0;
+ const cue=$("cue");let oi=0;acc={w:0,s:0,k:new Set()};
  const intro=()=>{cue.innerHTML=`<div class="en">${esc(t.en)}</div><div class="row"><button class="btn" id="l">Soruyu dinle</button><button class="btn p" id="p">30 sn hazırlan</button></div><div class="note">Hazırlıkta not alma, sadece iskeleti kafanda kur.</div>`;
   $("l").onclick=()=>say(t.en);say(t.en);
   $("p").onclick=()=>{cue.innerHTML=`<div class="note">Hazırlık</div><div class="en">${esc(t.en)}</div><div class="row"><span class="big" id="tm"></span><button class="btn" id="sk">Hazırım</button></div>`;
@@ -488,12 +542,53 @@ function deb(){
    cue.innerHTML=`<div class="done">Cevabın</div>${feedback(tx,s)}<div class="row"><button class="btn p" id="nx">${oi+1<t.opp.length?"Sıradaki karşı görüş":"Özetle"}</button></div>`;oi++;$("nx").onclick=opp});
   $("ot").onclick=e=>e.target.classList.remove("blur");$("ol").onclick=()=>say(o,0,.9);say(o,0,.9)};
  const sum=()=>round(cue,"Kapanış · 30 sn","<div class=\"en\">Summarize your position.</div>",30,`<div class="hint">To sum up... · Overall, I still believe... · So, my suggestion is...</div>`,(tx,s)=>{
-  cue.innerHTML=`<div class="done">Tartışma tamamlandı.</div>${feedback(tx,s)}<div class="note">Aynı konuyu yarın tekrar et: ikinci seferde daha az duraksadığını göreceksin.</div><div class="row"><button class="btn" id="re">Tekrar</button><button class="btn p" id="nt2">Sıradaki konu</button></div>`;
+  const fb=feedback(tx,s);day();st.deb.push({d:today(),t:t.s,w:acc.w,wpm:acc.w?Math.round(acc.w/Math.max(acc.s,1)*60):0,k:acc.k.size});st.deb=st.deb.slice(-40);save();stats();
+  cue.innerHTML=`<div class="done">Tartışma tamamlandı.</div>${fb}<div class="note">Aynı konuyu yarın tekrar et: ikinci seferde daha az duraksadığını göreceksin.</div><div class="row"><button class="btn" id="re">Tekrar</button><button class="btn p" id="nt2">Sıradaki konu</button></div>`;
   $("re").onclick=deb;$("nt2").onclick=()=>{tSel=(tSel+1)%T.length;deb()}});
  intro()}
-function render(){stopT();window.speechSynthesis&&speechSynthesis.cancel();({scene,ek:ekMode,dict,mtg,deb})[mode]()}
+function prof(){
+ chips(Object.keys(D.profiles).map(k=>[k,D.profiles[k].name,""]),D.active,k=>setProf(k));
+ const acc2=st.tot?Math.round(st.ok/st.tot*100):0,ds=[];
+ for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.toLocaleDateString("sv");ds.push([k,(st.days[k]||{tot:0}).tot])}
+ const mx=Math.max(1,...ds.map(d=>d[1]));
+ const eks=Object.keys(st.ek).filter(k=>EK[k]).map(k=>[k,st.ek[k][0]/st.ek[k][1],st.ek[k]]).sort((a,b)=>a[1]-b[1]);
+ const g=D.gh;
+ $("view").innerHTML=`<div class="pgrid">
+ <section class="pc"><h2 style="font-size:24px">${esc(st.name)}</h2>
+  <div class="stats" style="margin:0"><span>Doğruluk <b>%${acc2}</b></span><span>Seri <b>${streak()}</b> gün</span><span>Toplam <b>${st.tot}</b> cümle</span><span>Tartışma <b>${st.deb.length}</b></span></div>
+  <div class="note">Son 14 gün</div><div class="days">${ds.map(d=>`<i style="height:${d[1]/mx*100}%" title="${d[0]}: ${d[1]}"></i>`).join("")}</div>
+  <label>İsim<input id="pn" value="${esc(st.name)}"></label><div class="row"><button class="btn sm" id="pns">İsmi kaydet</button><button class="btn sm" id="padd">Yeni profil ekle</button></div></section>
+ <section class="pc"><h2 style="font-size:20px">Eklere göre başarı</h2>${eks.length?eks.map(([k,r,v])=>`<div class="bar"><span>${esc(EK[k][0])}</span><i style="width:${Math.max(r*100,2)}%"></i><span>${v[0]}/${v[1]}</span></div>`).join(""):'<p class="note">Henüz kayıt yok. Bir sahne oyna, burada hangi eklerde zorlandığın görünür.</p>'}
+  ${Object.keys(st.miss).length?`<button class="btn" id="gom">Hatalarımı çalış (${Object.keys(st.miss).length})</button>`:""}</section>
+ <section class="pc"><h2 style="font-size:20px">Tartışma geçmişi</h2>${st.deb.length?st.deb.slice(-8).reverse().map(d=>`<div class="bar"><span>${esc(d.t)}</span><i style="width:${Math.min(d.wpm/150*100,100)}%"></i><span>${d.wpm} k/dk</span></div><div class="note" style="margin-top:-8px">${esc(d.d)} · ${d.w} kelime · ${d.k} bağlayıcı</div>`).join(""):'<p class="note">Tartış sekmesinde bir konu bitirdiğinde konuşma hızın ve kullandığın bağlayıcılar burada birikir.</p>'}</section>
+ <section class="pc"><h2 style="font-size:20px">Otomatik GitHub yedeği</h2>
+  <p class="note">Değişiklikler en geç 1 dakika sonra ve uygulamadan çıkınca gizli yedek deponuza kaydedilir. Spor uygulamasındaki anahtar <code>spor-yedek</code> deposuna yetkiliyse aynısını yapıştırman yeterli.</p>
+  <label>Depo<input id="gr" value="${esc(g.repo)}"></label><label>Dosya yolu<input id="gp" value="${esc(g.path)}"></label>
+  <label>Anahtar (fine-grained token)<input id="gt" type="password" autocomplete="off" placeholder="github_pat_…" value="${esc(g.token)}"></label>
+  <div class="row"><button class="btn p" id="gs">Bağlan ve yedekle</button>${g.token?'<button class="btn" id="gl">GitHub\'dan geri yükle</button><button class="btn" id="go2">Bağlantıyı kaldır</button>':""}</div>
+  <div class="note" id="gm">${g.err?`<span class="err">${esc(g.err)}</span>`:g.lastAt?`<span class="ok">Son yedek: ${esc(new Date(g.lastAt).toLocaleString("tr-TR"))}</span>`:"Henüz yedek yok."}</div></section>
+ <section class="pc"><h2 style="font-size:20px">Dosya ile aktarım</h2><p class="note">İki telefon arasında: dışa aktar, dosyayı diğer telefona gönder, orada içe aktar.</p>
+  <div class="row"><button class="btn" id="ex">Dışa aktar</button><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer;font-size:16px;color:var(--ink)">İçe aktar<input type="file" id="im" accept=".json,application/json" hidden></label><button class="btn" id="rs">${esc(st.name)} verilerini sıfırla</button></div><div class="note" id="fm"></div></section></div>`;
+ const msg=(id,t,bad)=>{$(id).innerHTML=`<span class="${bad?"err":"ok"}">${esc(t)}</span>`};
+ $("pns").onclick=()=>{const v=$("pn").value.trim();if(v){st.name=v.slice(0,30);save();profSel();prof();stats()}};
+ $("padd").onclick=()=>{let i=1;while(D.profiles["P"+i])i++;D.profiles["P"+i]=freshP("Profil "+i);setProf("P"+i)};
+ if($("gom"))$("gom").onclick=()=>{ekSel="miss";tab("ek")};
+ $("gs").onclick=async()=>{D.gh.repo=$("gr").value.trim();D.gh.path=$("gp").value.trim()||"english/ek-studyo.json";D.gh.token=$("gt").value.trim();persist();
+  if(!D.gh.token)return msg("gm","Anahtarı yapıştır.",1);$("gm").textContent="Yedekleniyor…";
+  try{await ghPush();prof()}catch(e){msg("gm",e.message,1)}};
+ if($("gl"))$("gl").onclick=async e=>{if(e.target.dataset.c!="1"){e.target.dataset.c="1";e.target.textContent="Emin misin? Bu cihazdaki veriler değişir";return}
+  try{loadData(await ghPull());msg("gm","Geri yüklendi.")}catch(er){msg("gm",er.message,1)}};
+ if($("go2"))$("go2").onclick=()=>{D.gh.token="";D.gh.lastAt=null;D.gh.err=null;persist();prof()};
+ $("ex").onclick=()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([exportData()],{type:"application/json"}));a.download="ek-studyo-"+today()+".json";document.body.appendChild(a);a.click();a.remove();msg("fm","Dosya hazır.")}catch(e){msg("fm","İndirme bu ekranda engelli.",1)}};
+ $("im").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{loadData(await f.text());save();prof();msg("fm","İçe aktarıldı.")}catch(er){msg("fm",er.message,1)}};
+ $("rs").onclick=e=>{if(e.target.dataset.c!="1"){e.target.dataset.c="1";e.target.textContent="Emin misin? Geri alınamaz";return}
+  const n=st.name;D.profiles[D.active]=freshP(n);st=D.profiles[D.active];save();stats();prof()};
+}
+function setProf(k){D.active=k;st=D.profiles[k];persist();profSel();stats();render()}
+function tab(m){mode=m;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.m==m));render()}
+function render(){stopT();window.speechSynthesis&&speechSynthesis.cancel();({scene,ek:ekMode,dict,mtg,deb,prof})[mode]()}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x==b));render()});
-stats();render();
+$("prof").onchange=e=>setProf(e.target.value);profSel();stats();render();
 }
 </script>
 </body>
