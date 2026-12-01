@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ek Stüdyosu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly coach, playful but focused — a rehearsal room
+   IDEA: a film script you rehearse; your lines arrive in Turkish with the suffix lit up
+   PICTURE: the live script card itself, character lines + your cue card
+   COLOUR and TYPE: deep plum stage band, white page, coral cue accent, yellow highlighter; Archivo + Inter
+   LAYOUT: stage band header with modes, script column, cue card; stacks on phone */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121125);--ink:light-dark(#1b1a2e,#f1f0f8);--mute:light-dark(#5d5b75,#a9a7c2);
+--stage:#24204a;--stageInk:#f4f2ff;--acc:#ff5b45;--hl:light-dark(#ffe27a,#7a6200);--line:light-dark(#e6e4ef,#2c2a48);
+--card:light-dark(#f7f6fb,#1b1a33);--ok:light-dark(#127a4a,#5fd39a);--bad:light-dark(#c8321f,#ff8a78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;margin:0;line-height:1.08;text-wrap:balance}
+.stage{background:var(--stage);color:var(--stageInk);padding:clamp(20px,3vw,36px) max(5vw,16px) 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1100px;margin:auto}
+h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+h1 b{color:var(--acc)}
+.sub{color:#c9c5ee;margin:6px 0 0;max-width:60ch}
+.set{display:flex;gap:10px;flex-wrap:wrap}
+.set label{font-size:13px;color:#c9c5ee;display:grid;gap:4px}
+select,input,textarea,button{font:inherit;font-size:16px}
+select{background:#332e63;color:#fff;border:1px solid #4a4486;border-radius:10px;padding:8px 10px;min-height:44px;max-width:220px}
+.tabs{display:flex;gap:6px;max-width:1100px;margin:22px auto 0;overflow-x:auto}
+.tabs button{flex:none;background:transparent;color:#c9c5ee;border:0;border-radius:12px 12px 0 0;padding:12px 18px;min-height:44px;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{max-width:1100px;margin:auto;padding:24px max(5vw,16px) 48px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--mute);font-size:14px;margin-bottom:18px}
+.stats b{color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip small{color:inherit;opacity:.7;margin-left:6px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.script{border-left:3px solid var(--line);padding-left:18px;display:grid;gap:14px}
+.sh{font-size:13px;color:var(--mute)}
+.ln{display:grid;gap:4px}
+.who{font-weight:700;font-size:14px}
+.who.you{color:var(--acc)}
+.txt{transition:filter .25s}
+.txt.blur{filter:blur(6px);cursor:pointer;user-select:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:600;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.s{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:focus-visible,.chip:focus-visible,textarea:focus-visible,select:focus-visible,.tabs button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.cue{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);display:grid;gap:16px;position:sticky;top:12px}
+@media(max-width:820px){.cue{position:static}}
+.tag{display:inline-block;background:var(--hl);color:var(--ink);border-radius:8px;padding:2px 10px;font-size:13px;font-weight:600}
+.tr{font-family:Archivo,Inter,sans-serif;font-size:clamp(22px,3vw,28px);font-weight:700;line-height:1.25}
+mark{background:var(--hl);color:inherit;border-radius:4px;padding:0 3px}
+.hint{border-left:3px solid var(--acc);padding:6px 12px;color:var(--mute);font-size:15px}
+textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink);resize:vertical}
+.res{display:grid;gap:8px}
+.verdict{font-weight:700;font-size:18px}
+.w{display:inline-block;margin:0 5px 4px 0;padding:1px 6px;border-radius:6px}
+.w.y{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.w.n{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad);text-decoration:underline dotted}
+.en{font-size:18px;font-weight:600}
+.note{font-size:14px;color:var(--mute)}
+.mic.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+.empty{color:var(--mute);padding:30px 0}
+.done{font-size:20px;font-weight:700}
+.big{font:800 36px/1 Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums;margin-right:8px}
+.prep{display:grid;gap:10px;margin-top:16px}
+.prep div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.prep b{color:var(--acc);margin-right:6px}
+.kw{display:inline-block;margin:0 6px 6px 0;padding:3px 10px;border-radius:999px;font-size:14px;border:1px solid var(--line)}
+.kw.y{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);border-color:transparent}
+.model{border-left:3px solid var(--ok);padding:8px 14px}
+@media(prefers-reduced-motion:reduce){.txt{transition:none}}
+</style>
+</head>
+<body>
+<header class="stage">
+  <div class="top">
+    <div>
+      <h1>Ek <b>Stüdyosu</b></h1>
+      <p class="sub">Türkçe ekini fark et, İngilizce yapıya çevir, sesli söyle, dinle, tekrar et.</p>
+    </div>
+    <div class="set">
+      <label>Hız<select id="rate"><option value=".7">Yavaş</option><option value=".85" selected>Orta</option><option value="1">Normal</option></select></label>
+      <label>Ses<select id="voice"></select></label>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-m="scene" aria-selected="true">Sahneler</button>
+    <button role="tab" data-m="ek" aria-selected="false">Ek antrenmanı</button>
+    <button role="tab" data-m="mtg" aria-selected="false">Toplantı dili</button>
+    <button role="tab" data-m="deb" aria-selected="false">Tartış</button>
+    <button role="tab" data-m="dict" aria-selected="false">Dinle ve yaz</button>
+  </nav>
+</header>
+<main>
+  <div class="stats" id="stats"></div>
+  <div class="chips" id="chips"></div>
+  <div id="view"></div>
+  <p class="note" style="margin-top:28px">Tüm diyaloglar bu uygulama için yazılmış hayali sahnelerdir. Bir cümlenin birden fazla doğru çevirisi olabilir; farklı ama doğru bir cevap verdiysen “Bence doğru” ile işaretle.</p>
+</main>
+<script>
+{
+const EK={
+ dik:["-dığım / -diği / -an","isim + that / who / which + özne + fiil"],
+ ecek:["-ecek / -acak","will / be going to + fiil"],
+ ken:["-ken / -yken","while + özne + was/were + V-ing"],
+ inca:["-ınca / -ince","when / as soon as + özne + fiil"],
+ meli:["-malı / -meli","should / have to / must (+ have V3 geçmiş için)"],
+ ebil:["-abil / -ebil / -ama","can / can't / could / be able to"],
+ mis:["deneyim (-dım / -mış)","have / has + (never/ever) + V3"],
+ pas:["-ıl / -ın (edilgen)","be + V3 (was stolen, has been cleaned)"],
+ se:["-sa / -se","if + özne + fiil, ... will / please ..."],
+ meden:["-madan / -meden","without + V-ing / before + V-ing"],
+ ettir:["-tır / -dır (ettirgen)","have / make / let + kişi + fiil"],
+ icin:["-mak / -mek için","to + fiil / in order to"],
+ iyordu:["-ıyordu / -iyordu","was / were + V-ing"],
+ dikca:["-dıkça / -dikçe","the more ..., the more ..."],
+ beri:["-dır (süre) / -dığından beri","have been + V-ing + for / since"],
+ kadar:["-ana / -ene kadar","until + özne + fiil (geniş zaman)"],
+ dusun:["-dığını düşünüyorum / sanmıyorum","I think / I don't think + (that) + cümle"],
+ ragmen:["-masına rağmen","although + cümle / despite + V-ing"],
+ yerine:["-mak / -mek yerine","instead of + V-ing"],
+ cunku:["-dığı için","because + özne + fiil"],
+ sonra:["-dıktan sonra","after + özne + V2 / after + V-ing"]
+};
+const F={
+ f_opin:["Fikir belirtme","In my opinion... / I believe... / From my point of view..."],
+ f_agree:["Katılma","I completely agree. / That's a good point. / Exactly."],
+ f_dis:["Kibarca itiraz","I see your point, but... / I'm not so sure about that. / I see it differently."],
+ f_int:["Söz alma","Sorry to interrupt, but... / Can I add something? / Can I just finish?"],
+ f_clar:["Netleştirme","Could you clarify that? / So you're saying...? / What do you mean by...?"],
+ f_time:["Zaman kazanma","That's a good question. / Let me think for a second. / Can I get back to you?"],
+ f_prop:["Öneri sunma","Why don't we...? / I suggest that we... / What if we...?"],
+ f_sum:["Özetleme","To sum up... / So, the next steps are... / Let's discuss this again..."]
+};
+Object.assign(EK,F);
+const P=[
+["f_opin","Bence bu plan çok iddialı.","In my opinion, this plan is too ambitious."],
+["f_opin","Benim bakış açıma göre önce müşteriyle konuşmalıyız.","From my point of view, we should talk to the customer first."],
+["f_opin","Bunun doğru yol olduğuna inanıyorum.","I believe this is the right way."],
+["f_agree","Kesinlikle katılıyorum.","I completely agree."],
+["f_agree","Bu iyi bir nokta.","That's a good point."],
+["f_agree","Ben de tam olarak öyle düşünüyorum.","That's exactly what I think."],
+["f_dis","Ne demek istediğini anlıyorum ama ben farklı düşünüyorum.","I see your point, but I see it differently."],
+["f_dis","Bundan pek emin değilim.","I'm not so sure about that."],
+["f_dis","Haklı olabilirsin ama bir de başka açıdan bakalım.","You may be right, but let's look at it from another angle."],
+["f_dis","Bu konuda sana tam katılmıyorum.","I don't completely agree with you on this."],
+["f_int","Böldüğüm için kusura bakmayın ama bir şey ekleyebilir miyim?","Sorry to interrupt, but can I add something?"],
+["f_int","Bir saniye, bu noktaya geri dönebilir miyiz?","Just a second, can we go back to this point?"],
+["f_int","Sözümü bitirebilir miyim?","Can I just finish my point?"],
+["f_clar","Bunu biraz açabilir misiniz?","Could you clarify that a little?"],
+["f_clar","Yani projenin gecikeceğini mi söylüyorsunuz?","So you're saying the project will be late?"],
+["f_clar","Bununla ne demek istediğinizi tam anlamadım.","I didn't quite understand what you mean by that."],
+["f_time","Güzel soru, bir saniye düşüneyim.","That's a good question. Let me think for a second."],
+["f_time","Şu an net bir cevabım yok, size sonra dönebilir miyim?","I don't have a clear answer right now. Can I get back to you?"],
+["f_time","Nasıl söylesem...","How can I put this..."],
+["f_prop","Neden bunu iki aşamaya bölmüyoruz?","Why don't we split this into two phases?"],
+["f_prop","Önce küçük bir test yapmamızı öneriyorum.","I suggest that we run a small test first."],
+["f_prop","Peki teslim tarihini bir hafta ertelesek?","What if we postpone the deadline by one week?"],
+["f_sum","Özetlemek gerekirse, üç konuda anlaştık.","To sum up, we agreed on three points."],
+["f_sum","O zaman sonraki adımlar şunlar.","So, the next steps are these."],
+["f_sum","Bunu bir sonraki toplantıda tekrar konuşalım.","Let's discuss this again in the next meeting."]
+];
+const T=[
+{s:"Uzaktan çalışma",tr:"Uzaktan çalışma ofisten daha verimli mi?",en:"Is remote work more productive than working in the office?",opp:["But without the office, people lose team spirit.","Managers can't really see who is working hard at home.","Juniors learn much faster when they sit next to experienced people."],model:"In my opinion, remote work is more productive for focused tasks, because people lose less time commuting and they have fewer interruptions. For example, in my last project we finished deep work much faster at home. That's why I think a hybrid model, with office days for teamwork, works best."},
+{s:"Yapay zekâ ve işler",tr:"Yapay zekâ işlerimizi elimizden alacak mı?",en:"Will AI take our jobs?",opp:["AI can already write code and reports, so many jobs will disappear.","Companies will always choose the cheaper option.","Learning new skills takes years, but AI improves every month."],model:"I don't think AI will take most jobs, but it will change them. The main reason is that AI is good at tasks, not at whole jobs. For instance, it can write a first draft, but someone still has to decide what is right for the customer. So, people who learn to use AI will replace people who don't."},
+{s:"Gereksiz toplantılar",tr:"Toplantıların çoğu zaman kaybı mı?",en:"Are most meetings a waste of time?",opp:["Meetings are the only place where everyone hears the same information.","Without meetings, problems stay hidden for weeks.","Writing everything down takes even more time than talking."],model:"I believe many meetings are a waste of time, because they don't have a clear goal or a decision at the end. For example, a weekly status meeting can often be replaced by a short written update. That's why I suggest that every meeting should have an agenda and clear next steps."},
+{s:"Dört günlük hafta",tr:"Şirket dört günlük çalışma haftasına geçmeli mi?",en:"Should our company switch to a four-day work week?",opp:["Our customers expect us to be available five days a week.","People will just try to do five days of work in four and burn out.","It might work for office jobs, but not for every team."],model:"I think we should test it first instead of deciding today. On the one hand, rested people usually make better decisions. On the other hand, our customers need support every weekday. So, I suggest a three-month trial with one team and clear numbers to measure."},
+{s:"Zamanında mı mükemmel mi",tr:"Projeyi zamanında mı yoksa kusursuz mu teslim etmeliyiz?",en:"Should we deliver the project on time or make it perfect?",opp:["If we deliver something with bugs, we will lose the customer's trust.","A late but excellent product is remembered; a deadline is forgotten.","Fixing problems after launch always costs more."],model:"In my opinion, we should deliver on time with a smaller but stable version. The reason is that real feedback from users is more valuable than our guesses. For example, many successful apps started with only a few features. That's why I'd rather ship early and improve step by step."},
+{s:"Sosyal medya",tr:"Sosyal medya hayatımızı iyileştiriyor mu?",en:"Does social media make our lives better?",opp:["Social media keeps us connected with friends who live far away.","Small businesses can reach customers for almost no money.","People learn new skills from short videos every day."],model:"I'm not so sure that social media makes our lives better overall. It's true that it connects people, however, it also takes a lot of our time and attention. For example, many people check their phones more than a hundred times a day. So, I think it's useful only if we control how we use it."},
+{s:"Büyük şehir, küçük şehir",tr:"Büyük şehirde mi küçük şehirde mi yaşamak daha iyi?",en:"Is it better to live in a big city or a small town?",opp:["Big cities have more jobs and better salaries.","In a small town you can feel bored and isolated.","The best hospitals and universities are in big cities."],model:"From my point of view, it depends on your stage of life. When you are young, a big city gives you more opportunities. However, if you have a family, a smaller town can offer a calmer life and lower costs. That's why I don't think there is one right answer."},
+{s:"Okulda kodlama",tr:"Çocuklar okulda kodlama öğrenmeli mi?",en:"Should children learn coding at school?",opp:["Children should first learn reading and maths properly.","Soon AI will write the code, so coding will not be needed.","Not every child is interested in computers."],model:"I believe children should learn the basics of coding, because it teaches them how to solve problems step by step. For example, even a simple game project teaches planning and patience. So, it's not about becoming a programmer; it's about learning to think clearly."}
+];
+const KEY=["in my opinion","i think","i believe","from my point of view","because","the main reason","for example","for instance","that's why","so","i see your point","i'm not so sure","it's true that","however","on the other hand","although","instead of","i suggest","to sum up"];
+const S=[
+{n:"Kaçan uçak",g:"Havalimanı",c:"Gate agent",l:[
+["A","Good evening. How can I help you?"],
+["Y","Kaçırdı{ğım} uçak iki saat önce kalktı.","The plane that I missed took off two hours ago.","dik"],
+["A","I'm sorry to hear that. Where are you flying to?"],
+["Y","Yarın sabah Londra'da ol{malıyım}.","I have to be in London tomorrow morning.","meli"],
+["A","There's a flight at six a.m., but it's almost full."],
+["Y","Eğer yer var{sa}, hemen alırım.","If there is a seat, I will take it right away.","se"],
+["A","You're lucky. There's one seat left."],
+["Y","Biniş kartımı telefonuma gönder{ebilir} misiniz?","Can you send my boarding pass to my phone?","ebil"],
+["A","Of course. Is there anything else?"],
+["Y","Bavulum başka bir uçağa yüklen{miş}.","My suitcase has been loaded onto another plane.","pas"]]},
+{n:"Yanlış sipariş",g:"Restoran",c:"Waiter",l:[
+["A","Hi there, is everything okay with your meal?"],
+["Y","Sipariş etti{ğim} yemek bu değil.","This is not the meal that I ordered.","dik"],
+["A","Oh no, I'm so sorry. What happened?"],
+["Y","Siz mutfakta{yken}, başka bir garson bunu getirdi.","While you were in the kitchen, another waiter brought this.","ken"],
+["A","I'll fix it right away. It'll take about ten minutes."],
+["Y","Yemek gel{ince} bana haber verin.","Let me know when the food comes.","inca"],
+["A","Would you like a drink while you wait?"],
+["Y","Hesabı öde{meden} önce menüye bir daha bakmak istiyorum.","I want to look at the menu again before paying the bill.","meden"]]},
+{n:"İş görüşmesi",g:"Ofis",c:"Interviewer",l:[
+["A","So, tell me a little about yourself."],
+["Y","Beş yıl{dır} yazılım geliştiriyorum.","I have been developing software for five years.","beri"],
+["A","Why do you want to leave your current job?"],
+["Y","Daha çok şey öğren{mek için} yeni bir ortam arıyorum.","I am looking for a new environment to learn more.","icin"],
+["A","What was your biggest challenge last year?"],
+["Y","Büyük bir müşteriyle çalış{ıyordum} ve her şey değişti.","I was working with a big client, and everything changed.","iyordu"],
+["A","Where do you see yourself in five years?"],
+["Y","Kendi ekibimi kur{acağım}.","I am going to build my own team.","ecek"],
+["A","Great. Do you have any questions for us?"],
+["Y","Ne zaman başla{yabilirim}?","When can I start?","ebil"]]},
+{n:"Gece yarısı",g:"Dedektif sorgusu",c:"Detective",l:[
+["A","Where were you last night at midnight?"],
+["Y","Evde film izli{yordum}.","I was watching a movie at home.","iyordu"],
+["A","Can anyone confirm that?"],
+["Y","Yanımda kal{an} arkadaşım her şeyi gördü.","My friend who was staying with me saw everything.","dik"],
+["A","We found your car near the bank."],
+["Y","Arabam geçen hafta çal{ındı}.","My car was stolen last week.","pas"],
+["A","Then why didn't you report it?"],
+["Y","Haklısınız, hemen bildir{meliydim}.","You're right, I should have reported it right away.","meli"],
+["A","Don't leave the city."],
+["Y","Avukatım gel{ene kadar} konuşmayacağım.","I won't talk until my lawyer comes.","kadar"]]},
+{n:"Oksijen alarmı",g:"Uzay gemisi",c:"Pilot",l:[
+["A","Captain, the oxygen level is dropping!"],
+["Y","Mühendise motoru kontrol et{tir}.","Have the engineer check the engine.","ettir"],
+["A","The engineer says the main tank is damaged."],
+["Y","Tank tamir edil{ene kadar} yedek sistemi kullanacağız.","We will use the backup system until the tank is repaired.","kadar"],
+["A","Backup oxygen will last for six hours."],
+["Y","Daha önce hiç böyle bir durumla karşılaş{madım}.","I have never faced a situation like this before.","mis"],
+["A","Station Kepler is seven hours away."],
+["Y","Hızlan{dıkça} daha fazla yakıt harcıyoruz.","The faster we go, the more fuel we burn.","dikca"]]},
+{n:"Kayıp çanta",g:"Otel",c:"Receptionist",l:[
+["A","Front desk, how may I help you?"],
+["Y","Odamda bıraktı{ğım} çanta kayboldu.","The bag that I left in my room is missing.","dik"],
+["A","When did you last see it?"],
+["Y","Kahvaltıya iner{ken} masanın üstündeydi.","It was on the table while I was going down to breakfast.","ken"],
+["A","Did housekeeping clean your room today?"],
+["Y","Evet, oda temizlen{miş}.","Yes, the room has been cleaned.","pas"],
+["A","I'll call the housekeeping manager."],
+["Y","Çantayı bul{ursanız} lütfen beni hemen arayın.","If you find the bag, please call me right away.","se"],
+["A","Was there anything valuable in it?"],
+["Y","Pasaportum içinde, onsuz ülkeden çık{amam}.","My passport is in it. I can't leave the country without it.","ebil"]]},
+{n:"Baş ağrısı",g:"Doktor",c:"Doctor",l:[
+["A","What seems to be the problem?"],
+["Y","Üç gün{dür} başım ağrıyor.","I have had a headache for three days.","beri"],
+["A","Do you feel dizzy?"],
+["Y","Ayağa kalk{ınca} başım dönüyor.","When I stand up, I feel dizzy.","inca"],
+["A","Are you taking any medicine?"],
+["Y","Doktora danış{madan} ilaç almadım.","I didn't take any medicine without asking a doctor.","meden"],
+["A","Good. I'll prescribe you something."],
+["Y","Bu ilacı ne zaman iç{meliyim}?","When should I take this medicine?","meli"],
+["A","Twice a day, after meals."],
+["Y","Kendimi daha iyi hisset{mek için} ne yapabilirim?","What can I do to feel better?","icin"]]},
+{n:"İlk buluşma",g:"Kafe",c:"Date",l:[
+["A","Hi! Sorry I'm late. The traffic was terrible."],
+["Y","Seni bekler{ken} menüye baktım.","I looked at the menu while I was waiting for you.","ken"],
+["A","So, what do you do for fun?"],
+["Y","Boş zamanımda çek{tiğim} fotoğrafları paylaşıyorum.","I share the photos that I take in my free time.","dik"],
+["A","Really? Have you ever been to Cappadocia?"],
+["Y","Hayır, ama gelecek yaz gid{eceğim}.","No, but I am going to go next summer.","ecek"],
+["A","We should go together sometime!"],
+["Y","Hava güzel ol{ursa}, neden olmasın?","If the weather is nice, why not?","se"],
+["A","Great. Another coffee?"],
+["Y","Seninle konuş{tukça} zaman daha hızlı geçiyor.","The more I talk to you, the faster time goes.","dikca"]]},
+{n:"Son sığınak",g:"Zombi kıyameti",c:"Survivor",l:[
+["A","Close the door! They're coming!"],
+["Y","Kapıyı kilitledim ama uzun süre dayan{amaz}.","I locked the door, but it can't hold for long.","ebil"],
+["A","How much food do we have?"],
+["Y","Bul{duğumuz} yiyecek iki gün yeter.","The food that we found is enough for two days.","dik"],
+["A","Someone has to go to the supermarket."],
+["Y","Hava karar{madan} oraya gitmeliyiz.","We have to go there before it gets dark.","meden"],
+["A","And what if we don't come back?"],
+["Y","Gün doğ{ana kadar} burada bekleyin.","Wait here until the sun rises.","kadar"],
+["A","Okay. Good luck."],
+["Y","Çocuklara kapıyı aç{tırmayın}.","Don't let the children open the door.","ettir"]]},
+{n:"Devre arası",g:"Soyunma odası",c:"Player",l:[
+["A","Coach, we're two goals down. What do we do?"],
+["Y","Topu daha hızlı pas ver{melisiniz}.","You have to pass the ball faster.","meli"],
+["A","Their defense is too strong."],
+["Y","Biz bastır{dıkça} onlar daha çok hata yapacak.","The more we press, the more mistakes they will make.","dikca"],
+["A","Our captain is injured."],
+["Y","Kaptan iyileş{ene kadar} pazubandı sen tak.","Until the captain gets better, you wear the armband.","kadar"],
+["A","What about the fans?"],
+["Y","Taraftarlar on yıl{dır} bu kupayı bekliyor.","The fans have been waiting for this cup for ten years.","beri"],
+["A","Let's go, team!"],
+["Y","Sahaya çık{ınca} sadece oyuna odaklanın.","When you go out onto the pitch, focus only on the game.","inca"]]},
+{n:"Haftalık toplantı",g:"Toplantı",c:"Manager",l:[
+["A","Good morning, everyone. Let's start with quick updates."],
+["Y","Geçen hafta konuştu{ğumuz} raporu bitirdim.","I finished the report that we talked about last week.","dik"],
+["A","Great. Any blockers?"],
+["Y","Tasarım ekibi onay ver{ene kadar} devam edemiyoruz.","We can't continue until the design team gives approval.","kadar"],
+["A","Okay. When do you expect their feedback?"],
+["Y","Cuma gününe kadar cevap ver{eceklerini} söylediler.","They said they would reply by Friday.","ecek"],
+["A","Good. Anything else before we move on?"],
+["Y","Bu konuyu toplantıdan sonra ayrıca konuşmamız gerek{tiğini} düşünüyorum.","I think we need to discuss this separately after the meeting.","dusun"]]},
+{n:"Bütçe tartışması",g:"Toplantı",c:"Finance lead",l:[
+["A","I suggest we cut the marketing budget by twenty percent."],
+["Y","Ne demek istediğinizi anlıyorum ama bu kararın riskli ol{duğunu} düşünüyorum.","I see what you mean, but I think this decision is risky.","dusun"],
+["A","Why? Sales are already strong."],
+["Y","Satışlar güçlü ol{masına rağmen} yeni müşteri sayısı düşüyor.","Although sales are strong, the number of new customers is falling.","ragmen"],
+["A","So what do you propose?"],
+["Y","Bütçeyi kes{mek yerine} reklam kanallarını değiştirebiliriz.","Instead of cutting the budget, we could change our ad channels.","yerine"],
+["A","That's an interesting idea. Do you have data?"],
+["Y","Rakamları toplayıp yarın size gönder{ebilirim}.","I can collect the numbers and send them to you tomorrow.","ebil"]]},
+{n:"Müşteri sunumu",g:"Toplantı",c:"Client",l:[
+["A","Thanks for joining. So, what results did you get this quarter?"],
+["Y","Yeni sistemi kur{duktan sonra} hatalar yarı yarıya azaldı.","After we installed the new system, errors fell by half.","sonra"],
+["A","Impressive. But the project was two weeks late, wasn't it?"],
+["Y","Evet, testler beklediğimizden uzun sür{düğü için} geciktik.","Yes, we were late because the tests took longer than we expected.","cunku"],
+["A","How can we avoid that next time?"],
+["Y","Testleri daha erken başlat{mak için} yeni bir plan hazırladık.","We prepared a new plan to start the tests earlier.","icin"],
+["A","Sounds good. Could you send me the details?"],
+["Y","Tabii, sunumu bitir{ir bitirmez} gönderirim.","Sure, I will send them as soon as I finish the presentation.","inca"]]},
+{n:"Teslim tarihi pazarlığı",g:"Toplantı",c:"Product owner",l:[
+["A","We need this feature by next Monday. Is that possible?"],
+["Y","Açıkçası, bu kadar kısa sürede bitir{ebileceğimizi} sanmıyorum.","Honestly, I don't think we can finish it in such a short time.","dusun"],
+["A","What if we add another developer?"],
+["Y","Yeni biri projeyi öğren{ene kadar} bir hafta geçer.","A week will pass until a new person learns the project.","kadar"],
+["A","Then what can you deliver by Monday?"],
+["Y","Bazı özellikleri sonraya bırak{ırsak}, temel versiyonu yetiştirebiliriz.","If we leave some features for later, we can deliver the basic version.","se"],
+["A","Okay, which features would you postpone?"],
+["Y","Kullanıcıların en az kullan{dığı} raporlama ekranını erteleyelim.","Let's postpone the reporting screen that users use the least.","dik"]]}
+];
+const ALL=[];S.forEach((s,si)=>s.l.forEach((l,li)=>ALL.push({si,li,l})));
+const YOU=ALL.filter(x=>x.l[0]=="Y");
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const markTr=t=>esc(t).replace(/\{(.+?)\}/g,"<mark>$1</mark>");
+let st={ok:0,tot:0,ek:{}};
+try{st=JSON.parse(localStorage.getItem("ekst"))||st}catch(e){}
+const save=()=>{try{localStorage.setItem("ekst",JSON.stringify(st))}catch(e){}};
+function record(ek,good){st.tot++;if(good)st.ok++;if(ek){const e=st.ek[ek]||(st.ek[ek]=[0,0]);e[1]++;if(good)e[0]++}save();stats()}
+function stats(){
+ let weak="",wr=2;
+ for(const k in st.ek){const[a,b]=st.ek[k];if(b>=2&&a/b<wr){wr=a/b;weak=EK[k][0]}}
+ $("stats").innerHTML=`<span>Doğru: <b>${st.ok}</b> / ${st.tot}</span>`+(weak?`<span>En çok zorlandığın ek: <b>${esc(weak)}</b></span>`:"")+`<span>${YOU.length} cümle · ${S.length} sahne · ${Object.keys(EK).length-Object.keys(F).length} ek · ${P.length} toplantı kalıbı · ${T.length} tartışma konusu</span>`;
+}
+/* speech */
+let voices=[];
+function loadVoices(){voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+ $("voice").innerHTML=voices.length?voices.map((v,i)=>`<option value="${i}">${esc(v.name.slice(0,28))} (${esc(v.lang)})</option>`).join(""):'<option>Varsayılan</option>';
+ const i=voices.findIndex(v=>/en-US/i.test(v.lang));if(i>=0)$("voice").value=i}
+if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function say(t,slow,pitch){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);
+ u.lang="en-US";u.rate=+$("rate").value*(slow?.8:1);u.pitch=pitch||1;
+ const v=voices[+$("voice").value];if(v)u.voice=v;speechSynthesis.speak(u)}
+const REC=window.SpeechRecognition||window.webkitSpeechRecognition;
+function listen(btn,cb,noteEl){
+ if(!REC){noteEl.textContent="Bu tarayıcıda ses tanıma yok. Sesli söyle, sonra yazıp kontrol et.";return}
+ try{const r=new REC();r.lang="en-US";r.interimResults=false;r.maxAlternatives=1;
+  btn.classList.add("on");btn.textContent="Dinliyorum…";
+  r.onresult=e=>cb(e.results[0][0].transcript);
+  r.onerror=e=>{noteEl.textContent=e.error=="not-allowed"||e.error=="service-not-allowed"?"Mikrofon bu önizlemede kapalı. Sesli söyle, sonra yazıp kontrol et. Site GitHub Pages'e taşınınca mikrofon çalışacak.":"Ses alınamadı ("+e.error+"). Tekrar dene ya da yaz."};
+  r.onend=()=>{btn.classList.remove("on");btn.textContent="Konuş"};r.start()
+ }catch(e){noteEl.textContent="Mikrofon başlatılamadı. Yazarak devam edebilirsin."}}
+/* compare */
+const CON={"i'm":"i am","you're":"you are","we're":"we are","they're":"they are","it's":"it is","there's":"there is","can't":"can not","cannot":"can not","won't":"will not","don't":"do not","didn't":"did not","doesn't":"does not","isn't":"is not","aren't":"are not","i'll":"i will","it'll":"it will","we'll":"we will","you'll":"you will","i've":"i have","let's":"let us","haven't":"have not","wasn't":"was not"};
+const norm=t=>t.toLowerCase().replace(/[’`]/g,"'").replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(Boolean).flatMap(w=>(CON[w]||w).split(" "));
+function cmp(target,said){
+ const a=norm(target),b=norm(said),m=a.length,n=b.length,d=[...Array(m+1)].map(()=>Array(n+1).fill(0));
+ for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)d[i][j]=a[i]==b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+ const hit=new Set();let i=0,j=0;while(i<m&&j<n){if(a[i]==b[j]){hit.add(i);i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}
+ const score=m?d[0][0]/Math.max(m,n*0.9):0;
+ const words=target.split(/\s+/);let k=0;
+ const html=words.map(w=>{const parts=norm(w).length||1;let ok=true;for(let q=0;q<parts;q++){if(!hit.has(k))ok=false;k++}return`<span class="w ${ok?"y":"n"}">${esc(w)}</span>`}).join("");
+ return{score,html}}
+/* answer card */
+function task(box,item,next,label){
+ const[_,tr,en,ek]=item.l;const sc=S[item.si];
+ box.innerHTML=`<div class="row"><span class="tag">${esc(EK[ek][0])}</span><span class="note">${esc(label||sc.g+" · "+sc.n)}</span></div>
+ <div class="tr">${markTr(tr)}</div>
+ <div class="row"><button class="btn sm" id="hb">İpucu</button></div><div id="hn"></div>
+ <textarea id="ans" placeholder="İngilizcesini söyle ya da yaz…" aria-label="Cevabın"></textarea>
+ <div class="row"><button class="btn s mic" id="mic">Konuş</button><button class="btn p" id="chk">Kontrol et</button><button class="btn" id="show">Cevabı göster</button></div>
+ <div class="note" id="mn"></div><div class="res" id="res"></div>`;
+ const q=s=>box.querySelector(s);let counted=false;
+ q("#hb").onclick=()=>{q("#hn").innerHTML=`<div class="hint"><b>${esc(EK[ek][0])}</b> → ${esc(EK[ek][1])}</div>`};
+ q("#mic").onclick=e=>listen(e.target,t=>{q("#ans").value=t;check()},q("#mn"));
+ const reveal=(v)=>{q("#res").innerHTML=`${v||""}<div class="en">${esc(en)}</div>
+  <div class="row"><button class="btn sm" id="p1">Dinle</button><button class="btn sm" id="p2">Yavaş dinle</button><button class="btn sm" id="p3">Gölgele ×3</button>${counted?'<button class="btn sm" id="fix">Bence doğru</button>':""}<button class="btn p" id="nx">Devam</button></div>
+  <div class="note">Gölgele: cümleyi duyarken aynı anda sesli tekrar et.</div>`;
+  q("#p1").onclick=()=>say(en);q("#p2").onclick=()=>say(en,1);
+  q("#p3").onclick=()=>{let c=0;const go=()=>{say(en,c==0);c++;if(c<3)setTimeout(go,en.length*95+900)};go()};
+  const f=q("#fix");if(f)f.onclick=()=>{st.ok++;if(st.ek[ek])st.ek[ek][0]++;save();stats();f.remove()};
+  q("#nx").onclick=next;say(en)};
+ const check=()=>{const v=q("#ans").value.trim();if(!v){q("#mn").textContent="Önce bir cevap söyle ya da yaz.";return}
+  const r=cmp(en,v),good=r.score>=.85;
+  if(!counted){counted=true;record(ek,good)}
+  const msg=good?"Harika, doğru!":r.score>=.6?"Çok yakın, eksik kelimelere bak.":"Tekrar deneyelim.";
+  reveal(`<div class="verdict" style="color:var(--${good?"ok":"bad"})">${msg}</div><div>${r.html}</div>`)};
+ q("#chk").onclick=check;
+ q("#show").onclick=()=>{if(!counted){counted=true;record(ek,false)}reveal()};
+ q("#ans").onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();check()}};
+}
+/* modes */
+let mode="scene",cur=0,ekSel="dik";
+function chips(list,sel,fn){$("chips").innerHTML=list.map(([k,t,s])=>`<button class="chip" data-k="${k}" aria-pressed="${k==sel}">${esc(t)}${s?`<small>${esc(s)}</small>`:""}</button>`).join("");
+ $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>fn(b.dataset.k))}
+function scene(){
+ chips(S.map((s,i)=>[i,s.n,s.g]),cur,k=>{cur=+k;scene()});
+ const s=S[cur];let pos=0;
+ $("view").innerHTML=`<div class="grid"><div><h2 style="font-size:28px">${esc(s.n)}</h2><p class="sh">${esc(s.g)} · Karşındaki: ${esc(s.c)}. Bulanık satıra dokunmadan önce dinleyerek anlamaya çalış.</p><div class="script" id="sc"></div></div><div class="cue" id="cue"></div></div>`;
+ const sc=$("sc"),cue=$("cue");
+ const step=()=>{
+  while(pos<s.l.length&&s.l[pos][0]=="A"){const t=s.l[pos][1];const d=document.createElement("div");d.className="ln";
+   d.innerHTML=`<div class="who">${esc(s.c)}</div><div class="txt blur" tabindex="0" title="Metni göster">${esc(t)}</div><div class="row"><button class="btn sm">Tekrar dinle</button></div>`;
+   d.querySelector(".txt").onclick=e=>e.target.classList.remove("blur");
+   d.querySelector("button").onclick=()=>say(t,0,.9);sc.appendChild(d);say(t,0,.9);pos++}
+  if(pos>=s.l.length){cue.innerHTML=`<div class="done">Sahne bitti.</div><p class="note">Aynı sahneyi tekrar oyna ya da sıradakine geç.</p><div class="row"><button class="btn" id="re">Tekrar oyna</button><button class="btn p" id="nxs">Sıradaki sahne</button></div>`;
+   $("re").onclick=scene;$("nxs").onclick=()=>{cur=(cur+1)%S.length;scene()};return}
+  const item=YOU.find(x=>x.si==cur&&x.li==pos);
+  task(cue,item,()=>{const d=document.createElement("div");d.className="ln";d.innerHTML=`<div class="who you">Sen</div><div>${esc(item.l[2])}</div>`;sc.appendChild(d);pos++;step()},"Senin repliğin");
+ };step()}
+function ekMode(){
+ chips(Object.keys(EK).filter(k=>!F[k]).map(k=>[k,EK[k][0],(st.ek[k]?st.ek[k][0]+"/"+st.ek[k][1]:"")]),ekSel,k=>{ekSel=k;ekMode()});
+ const pool=YOU.filter(x=>x.l[3]==ekSel);let last=-1;
+ $("view").innerHTML=`<div class="grid"><div><h2 style="font-size:28px">${esc(EK[ekSel][0])}</h2><div class="hint" style="margin-top:12px;font-size:17px">${esc(EK[ekSel][1])}</div><p class="note">Bu ekin geçtiği ${pool.length} cümle farklı sahnelerden karışık gelir.</p></div><div class="cue" id="cue"></div></div>`;
+ const go=()=>{let i;do{i=Math.floor(Math.random()*pool.length)}while(pool.length>1&&i==last);last=i;task($("cue"),pool[i],go)};go()}
+function dict(){
+ $("chips").innerHTML="";
+ $("view").innerHTML=`<div class="grid"><div><h2 style="font-size:28px">Dinle ve yaz</h2><p class="sh">Cümleyi dinle, duyduğunu yaz. Senin repliklerin çıkarsa Türkçesini ve ekini de görürsün.</p></div><div class="cue" id="cue"></div></div>`;
+ const go=()=>{const it=ALL[Math.floor(Math.random()*ALL.length)],en=it.l[0]=="A"?it.l[1]:it.l[2],s=S[it.si];
+  $("cue").innerHTML=`<div class="note">${esc(s.g+" · "+s.n)}</div><div class="row"><button class="btn s" id="p1">Dinle</button><button class="btn" id="p2">Yavaş dinle</button></div>
+  <textarea id="ans" placeholder="Duyduğunu yaz…" aria-label="Duyduğun cümle"></textarea><div class="row"><button class="btn p" id="chk">Kontrol et</button></div><div class="res" id="res"></div>`;
+  const q=x=>$("cue").querySelector(x);q("#p1").onclick=()=>say(en);q("#p2").onclick=()=>say(en,1);say(en);
+  q("#chk").onclick=()=>{const r=cmp(en,q("#ans").value),good=r.score>=.9;record(it.l[3],good);
+   q("#res").innerHTML=`<div class="verdict" style="color:var(--${good?"ok":"bad"})">${good?"Kulakların sağlam!":"Kaçırdığın kelimeler işaretli."}</div><div>${r.html}</div>${it.l[0]=="Y"?`<div class="tr" style="font-size:20px">${markTr(it.l[1])}</div>`:""}<div class="row"><button class="btn p" id="nx">Sıradaki</button></div>`;
+   q("#nx").onclick=go;q("#chk").remove()};
+  q("#ans").onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();q("#chk")&&q("#chk").click()}}};go()}
+let mSel="all";
+function mtg(){
+ const keys=Object.keys(F);
+ chips([["all","Karışık",""],...keys.map(k=>[k,F[k][0],""])],mSel,k=>{mSel=k;mtg()});
+ const pool=P.filter(p=>mSel=="all"||p[0]==mSel);let last=-1;
+ const ref=(mSel=="all"?keys:[mSel]).map(k=>`<div><b>${esc(F[k][0])}</b> ${esc(F[k][1])}</div>`).join("");
+ $("view").innerHTML=`<div class="grid"><div><h2 style="font-size:28px">Toplantı dili</h2><p class="sh">Toplantıda konuşmayı akıcı yapan hazır kalıplar. Türkçe niyeti gör, İngilizce kalıbı hızlıca söyle. Hedef: düşünmeden ağzından çıkması.</p><div class="prep">${ref}</div></div><div class="cue" id="cue"></div></div>`;
+ const go=()=>{let i;do{i=Math.floor(Math.random()*pool.length)}while(pool.length>1&&i==last);last=i;const p=pool[i];
+  task($("cue"),{si:0,l:["Y",p[1],p[2],p[0]]},go,"Toplantıda bunu söylemek istiyorsun")};go()}
+let tSel=0,stopT=()=>{};
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function countdown(el,sec,end){let t=sec;el.textContent=fmt(t);const id=setInterval(()=>{t--;el.textContent=fmt(Math.max(t,0));if(t<=0){clearInterval(id);end()}},1000);return()=>clearInterval(id)}
+function liveRec(out,note){
+ if(!REC){note.textContent="Bu tarayıcıda ses tanıma yok. Sesli konuş, istersen ana noktaları yaz.";return null}
+ try{const r=new REC();r.lang="en-US";r.continuous=true;r.interimResults=true;let fin="";
+  r.onresult=e=>{let tmp="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript+" ";else tmp+=x[0].transcript}out.value=fin+tmp};
+  r.onerror=e=>{note.textContent="Mikrofon burada kapalı. Sesli konuş, istersen ana noktaları yaz. GitHub Pages'te konuşman otomatik yazıya dökülecek."};
+  r.start();return r}catch(e){return null}}
+function feedback(text,secs){
+ const w=norm(text),n=w.length,joined=" "+w.join(" ")+" ";
+ const used=KEY.filter(k=>joined.includes(" "+norm(k).join(" ")+" "));
+ if(!n)return`<div class="note">Metin yok. Kendine sor: Fikrimi söyledim mi? Sebep verdim mi? Örnek verdim mi? Sonuçla bağladım mı?</div>`;
+ const wpm=Math.round(n/Math.max(secs,1)*60);
+ return`<div><b>${n}</b> kelime · yaklaşık <b>${wpm}</b> kelime/dk <span class="note">(toplantıda rahat tempo 100–140)</span></div>
+ <div>${KEY.map(k=>`<span class="kw ${used.includes(k)?"y":""}">${esc(k)}</span>`).join("")}</div>
+ <div class="note">Yeşiller kullandığın bağlayıcılar. Her konuşmada en az 4 tane hedefle.</div>`}
+function round(box,head,prompt,sec,hint,done){
+ box.innerHTML=`<div class="note">${head}</div>${prompt}${hint}
+ <div class="row"><span class="big" id="tm">${fmt(sec)}</span><button class="btn p" id="go">Konuşmaya başla</button><button class="btn s" id="end" hidden>Bitir</button></div>
+ <textarea id="tx" placeholder="Konuşman burada yazıya dökülür."></textarea><div class="note" id="nt"></div>`;
+ const q=s=>box.querySelector(s);let rec=null,t0=0,fin=false;
+ const finish=()=>{if(fin)return;fin=true;stopT();try{rec&&rec.stop()}catch(e){}setTimeout(()=>{if(box.isConnected&&box.contains(q("#tx")))done(q("#tx").value,(Date.now()-t0)/1000)},600)};
+ q("#go").onclick=()=>{q("#go").hidden=true;q("#end").hidden=false;t0=Date.now();rec=liveRec(q("#tx"),q("#nt"));stopT=countdown(q("#tm"),sec,finish)};
+ q("#end").onclick=finish}
+function deb(){
+ stopT();
+ chips(T.map((t,i)=>[i,t.s,""]),tSel,k=>{tSel=+k;deb()});
+ const t=T[tSel];
+ $("view").innerHTML=`<div class="grid"><div><h2 style="font-size:28px">${esc(t.tr)}</h2><p class="sh">Önce 60 saniye görüşünü anlat, sonra üç karşı görüşe cevap ver, en sonda özetle. Bu iskeleti kullan:</p>
+ <div class="prep"><div><b>Görüş</b>In my opinion... / I believe...</div><div><b>Sebep</b>because... / The main reason is...</div><div><b>Örnek</b>For example... / For instance...</div><div><b>Sonuç</b>That's why I think... / So...</div><div><b>Karşı görüşe</b>I see your point, but... / It's true that..., however...</div></div></div><div class="cue" id="cue"></div></div>`;
+ const cue=$("cue");let oi=0;
+ const intro=()=>{cue.innerHTML=`<div class="en">${esc(t.en)}</div><div class="row"><button class="btn" id="l">Soruyu dinle</button><button class="btn p" id="p">30 sn hazırlan</button></div><div class="note">Hazırlıkta not alma, sadece iskeleti kafanda kur.</div>`;
+  $("l").onclick=()=>say(t.en);say(t.en);
+  $("p").onclick=()=>{cue.innerHTML=`<div class="note">Hazırlık</div><div class="en">${esc(t.en)}</div><div class="row"><span class="big" id="tm"></span><button class="btn" id="sk">Hazırım</button></div>`;
+   stopT=countdown($("tm"),30,main);$("sk").onclick=()=>{stopT();main()}}};
+ const main=()=>round(cue,"Görüşünü anlat · 60 sn",`<div class="en">${esc(t.en)}</div>`,60,"",(tx,s)=>{
+  cue.innerHTML=`<div class="done">İlk tur bitti</div>${feedback(tx,s)}<div class="note">Örnek cevap:</div><div class="model">${esc(t.model)}</div>
+  <div class="row"><button class="btn" id="ml">Örneği dinle</button><button class="btn p" id="nx">Karşı görüş gelsin</button></div>`;
+  $("ml").onclick=()=>say(t.model);$("nx").onclick=opp});
+ const opp=()=>{if(oi>=t.opp.length)return sum();const o=t.opp[oi];
+  round(cue,`Karşı görüş ${oi+1}/${t.opp.length} · 45 sn cevap ver`,`<div class="txt blur" id="ot" tabindex="0">${esc(o)}</div><div class="row"><button class="btn sm" id="ol">Tekrar dinle</button></div>`,45,
+   `<div class="hint">I see your point, but... · That's true, however... · I'm not so sure about that, because...</div>`,(tx,s)=>{
+   cue.innerHTML=`<div class="done">Cevabın</div>${feedback(tx,s)}<div class="row"><button class="btn p" id="nx">${oi+1<t.opp.length?"Sıradaki karşı görüş":"Özetle"}</button></div>`;oi++;$("nx").onclick=opp});
+  $("ot").onclick=e=>e.target.classList.remove("blur");$("ol").onclick=()=>say(o,0,.9);say(o,0,.9)};
+ const sum=()=>round(cue,"Kapanış · 30 sn","<div class=\"en\">Summarize your position.</div>",30,`<div class="hint">To sum up... · Overall, I still believe... · So, my suggestion is...</div>`,(tx,s)=>{
+  cue.innerHTML=`<div class="done">Tartışma tamamlandı.</div>${feedback(tx,s)}<div class="note">Aynı konuyu yarın tekrar et: ikinci seferde daha az duraksadığını göreceksin.</div><div class="row"><button class="btn" id="re">Tekrar</button><button class="btn p" id="nt2">Sıradaki konu</button></div>`;
+  $("re").onclick=deb;$("nt2").onclick=()=>{tSel=(tSel+1)%T.length;deb()}});
+ intro()}
+function render(){stopT();window.speechSynthesis&&speechSynthesis.cancel();({scene,ek:ekMode,dict,mtg,deb})[mode]()}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x==b));render()});
+stats();render();
+}
+</script>
+</body>
+</html>
