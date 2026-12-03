@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ek Stüdyosu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: friendly coach, playful but focused — a rehearsal room
    IDEA: a film script you rehearse; your lines arrive in Turkish with the suffix lit up
@@ -87,6 +87,24 @@ textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:1
 .pc input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);min-height:44px}
 .pc label{font-size:13px;color:var(--mute);display:grid;gap:4px}
 .ok{color:var(--ok)}.err{color:var(--bad)}
+.tabs .x{display:none}.tabs.more .x{display:block}
+#more{flex:none;background:transparent;color:#c9c5ee;border:1px dashed #5a5499;border-radius:12px;margin:4px 6px;padding:8px 14px;min-height:40px;cursor:pointer;font-weight:600}
+.bh{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:end;margin-bottom:10px}
+.prog{height:6px;background:var(--line);border-radius:3px;margin-bottom:16px}.prog i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.page{font:19px/1.8 Literata,Georgia,serif;max-width:68ch}
+.wd{cursor:pointer;border-radius:4px}.wd:hover{background:var(--hl)}
+.wd.sv{text-decoration:underline 2px var(--acc);text-underline-offset:4px}
+.sn.on{background:color-mix(in srgb,var(--hl) 60%,transparent);border-radius:4px}
+.sc{border-top:1px solid var(--line);padding:18px 0;display:grid;gap:10px}
+.sc .page{font-size:18px}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);gap:6px 14px;padding:8px 0;border-top:1px dashed var(--line);font-size:15px}
+.pr span:nth-child(2){font-weight:600}.pr span:last-child{color:var(--mute)}
+@media(max-width:600px){.pr{grid-template-columns:minmax(0,1fr)}}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(560px,calc(100% - 24px));background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:16px 18px;display:grid;gap:10px;z-index:9}
+.sheet[hidden]{display:none}
+.sheet input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.wbig{font:800 30px/1.1 Archivo,Inter,sans-serif}
+.wl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 .model{border-left:3px solid var(--ok);padding:8px 14px}
 @media(prefers-reduced-motion:reduce){.txt{transition:none}}
 </style>
@@ -96,7 +114,7 @@ textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:1
   <div class="top">
     <div>
       <h1>Ek <b>Stüdyosu</b></h1>
-      <p class="sub">Türkçe ekini fark et, İngilizce yapıya çevir, sesli söyle, dinle, tekrar et.</p>
+      <p class="sub">Oku, cümleyi ek mantığıyla incele, benzerini kur, anlat.</p>
     </div>
     <div class="set">
       <label>Profil<select id="prof"></select></label>
@@ -104,28 +122,34 @@ textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:1
       <label>Ses<select id="voice"></select></label>
     </div>
   </div>
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-m="today" aria-selected="true">Bugün</button>
-    <button role="tab" data-m="scene" aria-selected="false">Sahneler</button>
-    <button role="tab" data-m="grow" aria-selected="false">Cümle büyüt</button>
-    <button role="tab" data-m="speed" aria-selected="false">Hız turu</button>
-    <button role="tab" data-m="talk" aria-selected="false">4/3/2</button>
-    <button role="tab" data-m="ek" aria-selected="false">Ek antrenmanı</button>
-    <button role="tab" data-m="mtg" aria-selected="false">Toplantı dili</button>
-    <button role="tab" data-m="deb" aria-selected="false">Tartış</button>
-    <button role="tab" data-m="dict" aria-selected="false">Dinle ve yaz</button>
+  <nav class="tabs" role="tablist" id="nav">
+    <button role="tab" data-m="book" aria-selected="true">Kitap</button>
+    <button role="tab" data-m="words" aria-selected="false">Kelimelerim</button>
+    <button role="tab" data-m="today" aria-selected="false">Bugün</button>
     <button role="tab" data-m="prof" aria-selected="false">Profil</button>
+    <button id="more" aria-expanded="false">Konuşma antrenmanları ▾</button>
+    <button class="x" role="tab" data-m="speed" aria-selected="false">Hız turu</button>
+    <button class="x" role="tab" data-m="talk" aria-selected="false">4/3/2</button>
+    <button class="x" role="tab" data-m="deb" aria-selected="false">Tartış</button>
+    <button class="x" role="tab" data-m="mtg" aria-selected="false">Toplantı dili</button>
+    <button class="x" role="tab" data-m="scene" aria-selected="false">Sahneler</button>
+    <button class="x" role="tab" data-m="grow" aria-selected="false">Cümle büyüt</button>
+    <button class="x" role="tab" data-m="ek" aria-selected="false">Ek antrenmanı</button>
+    <button class="x" role="tab" data-m="dict" aria-selected="false">Dinle ve yaz</button>
   </nav>
 </header>
 <main>
   <div class="stats" id="stats"></div>
   <div class="chips" id="chips"></div>
   <div id="view"></div>
-  <p class="note" style="margin-top:28px">Tüm diyaloglar bu uygulama için yazılmış hayali sahnelerdir. Bir cümlenin birden fazla doğru çevirisi olabilir; farklı ama doğru bir cevap verdiysen “Bence doğru” ile işaretle.</p>
+  <p class="note" style="margin-top:28px">Kitap metni: Oscar Wilde, The Happy Prince (1888), Project Gutenberg, kamu malı. Sahneler ve alıştırmalar bu uygulama için yazıldı. Bir cümlenin birden fazla doğru çevirisi olabilir; farklı ama doğru bir cevap verdiysen “Bence doğru” ile işaretle.</p>
 </main>
+<div class="sheet" id="ws" hidden></div>
+<script src="book.js"></script>
 <script>
 {
 const EK={
+ bk:["Kitap kalıbı","Kitaptaki cümleye benzer bir cümle kur"],
  temel:["Temel cümle","özne + fiil + nesne"],
  dik:["-dığım / -diği / -an","isim + that / who / which + özne + fiil"],
  ecek:["-ecek / -acak","will / be going to + fiil"],
@@ -392,7 +416,7 @@ const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const markTr=t=>esc(t).replace(/\{(.+?)\}/g,"<mark>$1</mark>");
 const KEYD="ekstudyo.v1",today=()=>new Date().toLocaleDateString("sv");
-const freshP=n=>({name:n,ok:0,tot:0,ek:{},days:{},miss:{},deb:[],plan:{}});
+const freshP=n=>({name:n,ok:0,tot:0,ek:{},days:{},miss:{},deb:[],plan:{},book:{p:0,s:0},words:{}});
 let D=null;try{D=JSON.parse(localStorage.getItem(KEYD))}catch(e){}
 if(!D||D.app!="ek-studyo"){D={app:"ek-studyo",schema:1,active:"YC",gh:{repo:"ycndn/spor-yedek",path:"english/ek-studyo.json",token:"",lastAt:null,err:null,dirty:false},profiles:{YC:freshP("YC"),YHC:freshP("YHC")}};
  try{const o=JSON.parse(localStorage.getItem("ekst"));if(o&&o.tot)Object.assign(D.profiles.YC,{ok:o.ok,tot:o.tot,ek:o.ek||{}})}catch(e){}}
@@ -469,8 +493,8 @@ function cmp(target,said){
  return{score,html}}
 /* answer card */
 function task(box,item,next,label){
- const[_,tr,en,ek]=item.l;const sc=S[item.si];
- box.innerHTML=`<div class="row"><span class="tag">${esc(EK[ek][0])}</span><span class="note">${esc(label||item.lab||sc.g+" · "+sc.n)}</span></div>
+ const[_,tr,en,ek]=item.l;const sc=S[item.si];const TG=item.tag||EK[ek][0],RU=item.rule||EK[ek][1],TP=item.tip||tipOf(ek);
+ box.innerHTML=`<div class="row"><span class="tag">${esc(TG)}</span><span class="note">${esc(label||item.lab||sc.g+" · "+sc.n)}</span></div>
  <div class="tr">${markTr(tr)}</div>
  <div class="row"><button class="btn sm" id="hb">İpucu (1/4)</button></div><div id="hn" style="display:grid;gap:8px"></div>
  <textarea id="ans" placeholder="İngilizcesini söyle ya da yaz…" aria-label="Cevabın"></textarea>
@@ -481,7 +505,7 @@ function task(box,item,next,label){
  const bank=words.map((w,i)=>[w,i]);for(let i=bank.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bank[i],bank[j]]=[bank[j],bank[i]]}
  if(bank.length>2&&bank.every((b,i)=>b[1]==i))bank.push(bank.shift());
  const skel=()=>words.map(w=>w.replace(/[A-Za-z]+/g,m=>m[0]+"_".repeat(Math.max(m.length-1,1)))).join(" ");
- const hints=()=>{const h=[`<div class="hint"><b>Ek → yapı:</b> ${esc(EK[ek][0])} → ${esc(EK[ek][1])}<br>${esc(tipOf(ek))}</div>`];
+ const hints=()=>{const h=[`<div class="hint"><b>${item.tag?"Kalıp":"Ek → yapı"}:</b> ${esc(TG)}${RU&&RU!=TG?" → "+esc(RU):""}<br>${esc(TP)}</div>`];
   if(hl>1)h.push(`<div class="hint"><b>İskelet (${words.length} kelime):</b> <span style="font-family:ui-monospace,monospace;overflow-wrap:anywhere">${esc(skel())}</span></div>`);
   if(hl>2)h.push(`<div class="hint"><b>Kelimeleri sırala:</b> dokundukça cevaba eklenir.<div class="row" style="margin-top:8px">${bank.map(([w,i])=>`<button class="btn sm wbw" data-i="${i}" ${used.includes(i)?"disabled style=\"opacity:.35\"":""}>${esc(w)}</button>`).join("")}<button class="btn sm s" id="wu">Geri al</button></div></div>`);
   if(hl>3)h.push(`<div class="hint"><b>Başlangıç:</b> ${esc(words.slice(0,Math.ceil(words.length/2)).join(" "))} …</div>`);
@@ -490,7 +514,7 @@ function task(box,item,next,label){
   const u=q("#wu");if(u)u.onclick=()=>{if(!used.length)return;used.pop();const a=q("#ans").value.trim().split(/\s+/);a.pop();q("#ans").value=a.join(" ");hints()}};
  q("#hb").onclick=()=>{hl++;hints();if(hl>=4)q("#hb").remove();else q("#hb").textContent=`Sonraki ipucu (${hl+1}/4)`};
  q("#mic").onclick=e=>listen(e.target,t=>{q("#ans").value=t;check()},q("#mn"));
- const reveal=(v)=>{q("#res").innerHTML=`${v||""}<div class="en">${esc(en)}</div><div class="hint"><b>Neden böyle?</b> ${esc(tipOf(ek))}</div>
+ const reveal=(v)=>{q("#res").innerHTML=`${v||""}<div class="en">${esc(en)}</div><div class="hint"><b>Neden böyle?</b> ${esc(TP)}</div>
   <div class="row"><button class="btn sm" id="p1">Dinle</button><button class="btn sm" id="p2">Yavaş dinle</button><button class="btn sm" id="p3">Gölgele ×3</button>${counted?'<button class="btn sm" id="fix">Bence doğru</button>':""}<button class="btn p" id="nx">Devam</button></div>
   <div class="note">Gölgele: cümleyi duyarken aynı anda sesli tekrar et.</div>`;
   q("#p1").onclick=()=>say(en);q("#p2").onclick=()=>say(en,1);
@@ -507,7 +531,7 @@ function task(box,item,next,label){
  q("#ans").onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();check()}};
 }
 /* modes */
-let mode="today",cur=0,ekSel="dik";
+let mode=D.mode||"book",cur=0,ekSel="dik";
 function chips(list,sel,fn){$("chips").innerHTML=list.map(([k,t,s])=>`<button class="chip" data-k="${k}" aria-pressed="${k==sel}">${esc(t)}${s?`<small>${esc(s)}</small>`:""}</button>`).join("");
  $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>fn(b.dataset.k))}
 function scene(){
@@ -526,9 +550,9 @@ function scene(){
   task(cue,item,()=>{const d=document.createElement("div");d.className="ln";d.innerHTML=`<div class="who you">Sen</div><div>${esc(item.l[2])}</div>`;sc.appendChild(d);pos++;step()},"Senin repliğin");
  };step()}
 function ekMode(){
- const all=[...YOU,...GI,...PI()],mc=all.filter(x=>st.miss[x.k]).length;
+ const all=[...YOU,...GI,...PI(),...BI()],mc=all.filter(x=>st.miss[x.k]).length;
  if(ekSel=="miss"&&!mc)ekSel="dik";
- chips([...(mc?[["miss","Hatalarım",String(mc)]]:[]),...Object.keys(EK).filter(k=>!F[k]).map(k=>[k,EK[k][0],(st.ek[k]?st.ek[k][0]+"/"+st.ek[k][1]:"")])],ekSel,k=>{ekSel=k;ekMode()});
+ chips([...(mc?[["miss","Hatalarım",String(mc)]]:[]),...Object.keys(EK).filter(k=>!F[k]&&k!="bk").map(k=>[k,EK[k][0],(st.ek[k]?st.ek[k][0]+"/"+st.ek[k][1]:"")])],ekSel,k=>{ekSel=k;ekMode()});
  const miss=ekSel=="miss",pool=miss?all.filter(x=>st.miss[x.k]):[...YOU,...GI].filter(x=>x.l[3]==ekSel);let last=-1;
  $("view").innerHTML=miss?`<div class="grid"><div><h2 style="font-size:28px">Hatalarım</h2><p class="sh">Yanlış yaptığın ya da cevabına baktığın cümleler. Doğru söyledikçe listeden düşer.</p></div><div class="cue" id="cue"></div></div>`
  :`<div class="grid"><div><h2 style="font-size:28px">${esc(EK[ekSel][0])}</h2><div class="hint" style="margin-top:12px;font-size:17px">${esc(EK[ekSel][1])}</div><p class="note">Bu ekin geçtiği ${pool.length} cümle farklı sahnelerden karışık gelir. Daha önce yanlış yaptıkların daha sık çıkar.</p></div><div class="cue" id="cue"></div></div>`;
@@ -549,7 +573,7 @@ function dict(){
   q("#ans").onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();q("#chk")&&q("#chk").click()}}};go()}
 const aud=u=>u?`<audio controls src="${u}" style="width:100%"></audio>`:"";
 function markPlan(m){const p=st.plan[today()]||(st.plan[today()]=[]);if(!p.includes(m)){p.push(m);day();save();stats()}}
-const PLAN=[["speed","Isınma: Hız turu","10 cümle, yazmadan, hızlı söyle.","3 dk"],["grow","Cümle büyüt","1 zincir. İpuçlarını en son aç.","3 dk"],["scene","Sahne ya da Toplantı dili","1 sahne oyna ya da 10 kalıp çalış.","5 dk"],["talk","4/3/2 ya da Tartış","Kısa modda bir konuyu 3 kez anlat.","6 dk"],["dict","Dinle ve yaz + gölgele","5 cümle; her birini sesli taklit et.","3 dk"]];
+const PLAN=[["book","Kitap: 1 paragraf","Oku, incele, benzer cümle kur, anlat.","10 dk"],["words","Kelime tekrarı","Bugünkü kelimeler; en az 1 kendi cümlen.","3 dk"],["speed","Hız turu","10 cümle, yazmadan, hızlı söyle.","3 dk"],["talk","4/3/2 ya da Tartış","Bir konuyu 3 kez, her seferinde daha hızlı anlat.","5 dk"]];
 function todayV(){
  $("chips").innerHTML="";const p=st.plan[today()]||[];const n=PLAN.filter(x=>p.includes(x[0])).length;
  $("view").innerHTML=`<div class="grid"><div><h2 style="font-size:28px">Bugünün antrenmanı</h2><p class="sh">Yaklaşık 20 dakika. Her gün kısa çalışmak, haftada bir uzun çalışmaktan çok daha etkili.</p>
@@ -619,6 +643,104 @@ function talk(){
   <div class="row"><button class="btn" id="re">Tekrar</button><button class="btn p" id="nt3">Sıradaki konu</button></div>`;
   $("re").onclick=talk;$("nt3").onclick=()=>{kC=(kC+1)%TALK.length;talk()}};
  intro()}
+/* ---- kitap ---- */
+const B=window.BOOK||{P:[],A:{},title:"",tr:"",author:""};
+const BI=()=>{const o=[];for(const p in B.A)(B.A[p].p||[]).forEach((x,i)=>o.push({si:0,l:["Y",x[0],x[1],"bk"],k:"b"+p+"."+i,tag:x[2],rule:x[2],tip:"Kitaptaki cümlenin kalıbını kullan: "+x[2],lab:B.tr+" · paragraf "+(+p+1)}));return o};
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString("sv")};
+const toks=t=>t.split(/([A-Za-z][A-Za-z’'-]*)/).map((x,i)=>i%2?`<span class="wd" data-w="${esc(x)}">${esc(x)}</span>`:esc(x)).join("");
+function lemma(w){w=w.toLowerCase().replace(/[’']s$/,"").replace(/^[’'-]+|[’'-]+$/g,"");const c=[w];
+ if(/ies$/.test(w))c.push(w.slice(0,-3)+"y");if(/ied$/.test(w))c.push(w.slice(0,-3)+"y");if(/es$/.test(w))c.push(w.slice(0,-2));if(/s$/.test(w))c.push(w.slice(0,-1));
+ if(/ed$/.test(w))c.push(w.slice(0,-2),w.slice(0,-1));if(/ing$/.test(w))c.push(w.slice(0,-3),w.slice(0,-3)+"e");return c}
+const GL={};for(const k in B.A)Object.assign(GL,B.A[k].w||{});
+function mean(w,p){const a=(B.A[p]||{}).w||{};for(const c of lemma(w)){if(st.words[c])return[c,st.words[c].m,1];if(a[c])return[c,a[c],0];if(GL[c])return[c,GL[c],0]}return[lemma(w)[0],"",0]}
+function markSaved(root){root.querySelectorAll(".wd").forEach(e=>{if(lemma(e.dataset.w).some(c=>st.words[c]))e.classList.add("sv")})}
+function sayQ(list,on){if(!window.speechSynthesis)return;speechSynthesis.cancel();let i=0;
+ const nx=()=>{if(i>=list.length){on(-1);return}on(i);const u=new SpeechSynthesisUtterance(list[i].replace(/[“”]/g,""));u.lang="en-US";u.rate=+$("rate").value;const v=voices[+$("voice").value];if(v)u.voice=v;u.onend=()=>{i++;nx()};speechSynthesis.speak(u)};nx()}
+function wordSheet(w,ctx,p){const[k,m,saved]=mean(w,p),ws=$("ws");ws.hidden=false;
+ ws.innerHTML=`<div class="row" style="justify-content:space-between"><span class="wbig">${esc(k)}</span><span class="row"><button class="btn sm" id="wsl">Dinle</button><button class="btn sm" id="wsx" aria-label="Kapat">Kapat</button></span></div>
+ <label class="note">Anlamı<input id="wsm" value="${esc(m)}" placeholder="Anlamını yaz…"></label>
+ <div class="note">“${esc(ctx)}”</div>
+ <div class="row"><button class="btn ${saved?"":"p"}" id="wsa">${saved?"Güncelle":"Kelimelerime ekle"}</button>${saved?'<button class="btn" id="wsd">Listeden çıkar</button>':""}</div>`;
+ $("wsl").onclick=()=>say(k);$("wsx").onclick=()=>ws.hidden=true;say(k);
+ $("wsa").onclick=()=>{const v=$("wsm").value.trim();if(!v){$("wsm").focus();return}
+  st.words[k]=Object.assign(st.words[k]||{box:1,due:today(),add:today()},{m:v,ctx,p});save();ws.hidden=true;document.querySelectorAll(".wd").forEach(e=>{if(lemma(e.dataset.w).includes(k))e.classList.add("sv")})};
+ const d=$("wsd");if(d)d.onclick=()=>{delete st.words[k];save();ws.hidden=true;render()}}
+function bindWords(root,p){root.querySelectorAll(".wd").forEach(e=>e.onclick=()=>{const sn=e.closest("[data-ctx]");wordSheet(e.dataset.w,sn?sn.dataset.ctx:"",p)});markSaved(root)}
+const bk=()=>st.book||(st.book={p:0,s:0});
+function book(){
+ $("chips").innerHTML="";const b=bk();if(b.p>=B.P.length)b.p=B.P.length-1;
+ const p=b.p,a=B.A[p],S=B.P[p]||[],steps=a?["Oku","İncele","Kur","Anlat"]:["Oku","Anlat"];if(b.s>=steps.length)b.s=0;
+ $("view").innerHTML=`<div class="bh"><div><h2 style="font-size:30px">${esc(B.title)}</h2><span class="note">${esc(B.tr)} · ${esc(B.author)}</span></div>
+ <div class="row"><button class="btn sm" id="bp" ${p?"":"disabled"}>‹ Önceki</button><span class="note">Paragraf <b>${p+1}</b> / ${B.P.length}</span><button class="btn sm" id="bn" ${p<B.P.length-1?"":"disabled"}>Sonraki ›</button></div></div>
+ <div class="prog"><i style="width:${(p+1)/B.P.length*100}%"></i></div>
+ <div class="chips" style="margin-bottom:14px">${steps.map((t,i)=>`<button class="chip" data-st="${i}" aria-pressed="${i==b.s}">${i+1}. ${t}</button>`).join("")}</div><div id="bv"></div>`;
+ const go=d=>{b.p=Math.max(0,Math.min(B.P.length-1,p+d));b.s=0;save();$("ws").hidden=true;book();window.scrollTo(0,0)};
+ $("bp").onclick=()=>go(-1);$("bn").onclick=()=>go(1);
+ $("view").querySelectorAll("[data-st]").forEach(x=>x.onclick=()=>{b.s=+x.dataset.st;save();book()});
+ const nextStep=()=>{b.s++;save();book();window.scrollTo(0,0)};
+ const bv=$("bv"),st2=steps[b.s];
+ if(st2=="Oku"){
+  bv.innerHTML=`<div class="grid"><div><div class="page" id="pg">${S.map((x,i)=>`<span class="sn" data-i="${i}" data-ctx="${esc(x)}">${toks(x)}</span>`).join(" ")}</div>
+  <div class="row" style="margin-top:16px"><button class="btn s" id="pl">Paragrafı dinle</button><button class="btn" id="trb">Türkçesini göster</button></div><div id="trx" class="note" style="margin-top:10px"></div></div>
+  <div class="pc"><h3>Nasıl okuyalım?</h3><div class="note">1. Önce sesli dinle, metne bakarak takip et.<br>2. Bilmediğin kelimeye dokun: anlamını gör ve kelimelerine ekle.<br>3. Paragrafı bir kez de kendin sesli oku.<br>4. Türkçeye sadece takıldığın yerde bak.</div>
+  <button class="btn p" id="ns">${a?"İncelemeye geç ›":"Anlatmaya geç ›"}</button></div></div>`;
+  bindWords(bv,p);
+  $("pl").onclick=()=>sayQ(S,i=>bv.querySelectorAll(".sn").forEach(e=>e.classList.toggle("on",+e.dataset.i==i)));
+  $("trb").onclick=()=>{$("trx").innerHTML=a?a.s.map(x=>esc(x[0])).join(" "):"Bu paragrafın çevirisi henüz hazır değil."};
+  $("ns").onclick=nextStep}
+ else if(st2=="İncele"){
+  bv.innerHTML=`<p class="sh">Her cümleyi parça parça incele: Türkçedeki ek, İngilizcede hangi yapıya dönüşüyor?</p>${S.map((x,i)=>{const r=a.s[i]||["",[]];return`<div class="sc" data-ctx="${esc(x)}"><div class="page">${toks(x)}</div>
+   <div class="row"><button class="btn sm" data-say="${i}">Dinle</button><button class="btn sm" data-slow="${i}">Yavaş</button></div><div class="note" style="font-size:16px">${esc(r[0])}</div>
+   ${r[1].map(q=>`<div class="pr"><span>${esc(q[0]).replace(/-(\S+)/,"<mark>$1</mark>")}</span><span>${esc(q[1])}</span><span>${esc(q[2])}</span></div>`).join("")}</div>`}).join("")}
+  ${Object.keys(a.w||{}).length?`<div class="pc" style="margin-top:12px"><h3>Bu paragrafın kelimeleri</h3><div class="row">${Object.keys(a.w).map(k=>`<button class="chip wd" data-w="${esc(k)}">${esc(k)}<small>${esc(a.w[k])}</small></button>`).join("")}</div></div>`:""}
+  <div class="row" style="margin-top:16px"><button class="btn p" id="ns">Benzer cümleler kurmaya geç ›</button></div>`;
+  bindWords(bv,p);bv.querySelectorAll(".chip.wd").forEach(e=>e.onclick=()=>wordSheet(e.dataset.w,(S.find(x=>x.toLowerCase().includes(e.dataset.w))||S[0]),p));
+  bv.querySelectorAll("[data-say]").forEach(e=>e.onclick=()=>say(S[+e.dataset.say].replace(/[“”]/g,"")));
+  bv.querySelectorAll("[data-slow]").forEach(e=>e.onclick=()=>say(S[+e.dataset.slow].replace(/[“”]/g,""),1));
+  $("ns").onclick=nextStep}
+ else if(st2=="Kur"){
+  const items=BI().filter(x=>x.k.startsWith("b"+p+"."));let j=0;
+  bv.innerHTML=`<div class="grid"><div><p class="sh">Kitaptaki cümlelerin kalıbıyla kendi cümlelerini kur. Örnek cümleler:</p><div class="script">${S.map(x=>`<div class="ln" data-ctx="${esc(x)}"><div class="page" style="font-size:16px">${toks(x)}</div></div>`).join("")}</div></div><div class="cue" id="cue"></div></div>`;
+  bindWords(bv,p);
+  const stp=()=>{if(j>=items.length){$("cue").innerHTML=`<div class="done">Kalıplar tamam.</div><p class="note">Şimdi paragrafı kendi cümlelerinle anlat.</p><button class="btn p" id="ns">Anlatmaya geç ›</button>`;$("ns").onclick=nextStep;return}
+   task($("cue"),items[j],()=>{j++;stp()},"Kalıp "+(j+1)+"/"+items.length)};stp()}
+ else{
+  const kw=Object.keys((a||{}).w||{}).slice(0,6);
+  const prm=(a&&a.r)||"Bu paragrafta ne oldu? Kendi cümlelerinle anlat.";
+  bv.innerHTML=`<div class="grid"><div><p class="sh">Paragrafa bakmadan, kendi cümlelerinle anlat. Kitaptaki kalıpları ve yeni kelimeleri kullanmaya çalış. Mükemmel olmak zorunda değil; akış önemli.</p><div class="pc"><div class="note">Kullanmaya çalış:</div><div>${kw.map(k=>`<span class="kw">${esc(k)}</span>`).join("")||'<span class="note">Paragraftaki yeni kelimelerin</span>'}</div><button class="btn sm" id="peek">Paragrafa göz at</button><div id="pk" class="note"></div></div></div><div class="cue" id="cue"></div></div>`;
+  $("peek").onclick=()=>{$("pk").textContent=S.join(" ")};
+  round($("cue"),"Anlat · 60 sn",`<div class="en">${esc(prm)}</div>`,60,"",(tx,s2,au)=>{
+   const used=kw.filter(k=>norm(tx).join(" ").includes(k.split(" ")[0]));
+   $("cue").innerHTML=`<div class="done">Güzel!</div>${feedback(tx,s2)}${tx.trim()&&kw.length?`<div class="note">Kullandığın yeni kelimeler: ${used.length}/${kw.length}</div>`:""}${aud(au)}
+   <div class="row"><button class="btn" id="ag">Tekrar anlat</button><button class="btn p" id="np">${p<B.P.length-1?"Sonraki paragraf ›":"Kitap bitti"}</button></div>`;
+   markPlan("book");$("ag").onclick=book;$("np").onclick=()=>{if(p<B.P.length-1)go(1)}})}
+}
+/* ---- kelimelerim ---- */
+let wq=null;
+function words(){
+ $("chips").innerHTML="";const W=st.words,K=Object.keys(W).sort();
+ const due=K.filter(k=>W[k].due<=today());
+ $("view").innerHTML=`<div class="grid"><div><h2 style="font-size:28px">Kelimelerim</h2><p class="sh">${K.length} kelime · bugün tekrar: <b>${due.length}</b>. Kitapta bir kelimeye dokunup ekle. Bildiğin kelimeler daha seyrek gelir: 1, 2, 4, 8, 16 gün arayla.</p>
+ ${K.map(k=>`<div class="wl"><b>${esc(k)}</b><span class="note">${esc(W[k].m)}</span><span class="row"><span class="note">kutu ${W[k].box}</span><button class="btn sm" data-del="${esc(k)}" aria-label="Sil">Sil</button></span></div>`).join("")||'<p class="note">Henüz kelime yok.</p>'}</div><div class="cue" id="cue"></div></div>`;
+ $("view").querySelectorAll("[data-del]").forEach(e=>e.onclick=()=>{if(e.dataset.c!="1"){e.dataset.c="1";e.textContent="Emin misin?";return}delete W[e.dataset.del];save();words()});
+ const cue=$("cue");let q=due.slice().sort(()=>Math.random()-.5),n=0;
+ const card=()=>{if(!q.length){if(n)markPlan("words");cue.innerHTML=`<div class="done">${n?"Bugünkü tekrar bitti.":"Bugün tekrar edilecek kelime yok."}</div><p class="note">Kitapta okumaya devam et; yeni kelimeler ekledikçe burada çıkacak.</p>${K.length?'<button class="btn" id="ex">Yine de 10 kelime çalış</button>':""}`;
+   const ex=$("ex");if(ex)ex.onclick=()=>{q=K.slice().sort(()=>Math.random()-.5).slice(0,10);card()};return}
+  const k=q[0],w=W[k];
+  cue.innerHTML=`<div class="row" style="justify-content:space-between"><span class="note">${q.length} kaldı</span><span class="note">kutu ${w.box}</span></div><div class="wbig">${esc(k)}</div><div class="row"><button class="btn sm" id="l1">Dinle</button><button class="btn p" id="sh">Anlamını göster</button></div><div id="bk2" style="display:grid;gap:12px"></div>`;
+  say(k);$("l1").onclick=()=>say(k);
+  $("sh").onclick=()=>{$("sh").remove();
+   $("bk2").innerHTML=`<div class="en">${esc(w.m)}</div>${w.ctx?`<div class="note page" style="font-size:16px">“${toks(w.ctx)}”</div><button class="btn sm" id="l2">Cümleyi dinle</button>`:""}
+   <div class="hint"><b>Kendi cümleni kur:</b> “${esc(k)}” kelimesini kullanarak bir cümle söyle ya da yaz.</div>
+   <textarea id="ans" placeholder="Cümlen…"></textarea><div class="row">${REC?'<button class="btn s mic" id="mic">Konuş</button>':""}<button class="btn" id="ck">Kontrol et</button></div><div class="note" id="cm"></div>
+   <div class="row"><button class="btn p" id="ok">Biliyordum</button><button class="btn" id="no">Zorlandım</button></div>`;
+   $("bk2").querySelectorAll(".wd").forEach(e=>{if(lemma(e.dataset.w).includes(k))e.classList.add("sv")});
+   const l2=$("l2");if(l2)l2.onclick=()=>say(w.ctx.replace(/[“”]/g,""));
+   const chk=()=>{const t=norm($("ans").value);const ok=t.some(x=>lemma(x).includes(k)||x.startsWith(k.slice(0,Math.max(3,k.length-2))));$("cm").innerHTML=!t.length?"Önce bir cümle kur.":ok?'<span class="ok">Kelimeyi kullandın. Cümleyi bir kez de sesli söyle.</span>':'<span class="err">Kelimeyi cümlende göremedim.</span>'};
+   $("ck").onclick=chk;const m=$("mic");if(m)m.onclick=e=>listen(e.target,t=>{$("ans").value=t;chk()},$("cm"));
+   const grade=g=>{w.box=g?Math.min(w.box+1,5):1;w.due=addDays(g?[1,2,4,8,16][w.box-1]:1);n++;q.shift();save();card()};
+   $("ok").onclick=()=>grade(true);$("no").onclick=()=>grade(false)}};
+ card()}
 let gC=0;
 function grow(){
  chips(G.map((c,i)=>[i,c.n,""]),gC,k=>{gC=+k;grow()});
@@ -732,10 +854,13 @@ function prof(){
   const n=st.name;D.profiles[D.active]=freshP(n);st=D.profiles[D.active];save();stats();prof()};
 }
 function setProf(k){D.active=k;st=D.profiles[k];persist();profSel();stats();render()}
-function tab(m){mode=m;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.m==m));render()}
-function render(){stopT();window.speechSynthesis&&speechSynthesis.cancel();({today:todayV,scene,ek:ekMode,dict,mtg,deb,prof,grow,speed,talk})[mode]()}
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x==b));render()});
-$("prof").onchange=e=>setProf(e.target.value);profSel();stats();render();
+function tab(m){mode=m;D.mode=m;persist();const nb=document.querySelectorAll("#nav [data-m]");nb.forEach(x=>x.setAttribute("aria-selected",x.dataset.m==m));
+ const b=document.querySelector(`#nav [data-m="${m}"]`);if(b&&b.classList.contains("x")){$("nav").classList.add("more");$("more").setAttribute("aria-expanded","true")}
+ $("ws").hidden=true;window.scrollTo(0,0);render()}
+function render(){stopT();window.speechSynthesis&&speechSynthesis.cancel();({book,words,today:todayV,scene,ek:ekMode,dict,mtg,deb,prof,grow,speed,talk})[mode]()}
+document.querySelectorAll("#nav [data-m]").forEach(b=>b.onclick=()=>tab(b.dataset.m));
+$("more").onclick=()=>{const o=$("nav").classList.toggle("more");$("more").setAttribute("aria-expanded",o)};
+$("prof").onchange=e=>setProf(e.target.value);profSel();stats();tab(mode);
 }
 </script>
 </body>
