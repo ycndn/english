@@ -118,6 +118,7 @@ textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:1
     </div>
     <div class="set">
       <label>Profil<select id="prof"></select></label>
+      <button class="btn sm" id="tst" style="align-self:end;min-height:44px;background:#332e63;color:#fff;border-color:#4a4486">Ses testi</button>
       <label>Hız<select id="rate"><option value=".7">Yavaş</option><option value=".85" selected>Orta</option><option value="1">Normal</option></select></label>
       <label>Ses<select id="voice"></select></label>
     </div>
@@ -145,6 +146,7 @@ textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:1
   <p class="note" style="margin-top:28px">Kitap metni: Oscar Wilde, The Happy Prince (1888), Project Gutenberg, kamu malı. Sahneler ve alıştırmalar bu uygulama için yazıldı. Bir cümlenin birden fazla doğru çevirisi olabilir; farklı ama doğru bir cevap verdiysen “Bence doğru” ile işaretle.</p>
 </main>
 <div class="sheet" id="ws" hidden></div>
+<div class="sheet" id="toast" hidden role="status" style="top:12px;bottom:auto;font-size:15px"></div>
 <script src="book.js"></script>
 <script>
 {
@@ -466,11 +468,16 @@ function loadVoices(){voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v
  $("voice").innerHTML=voices.length?voices.map((v,i)=>`<option value="${i}">${esc(v.name.slice(0,28))} (${esc(v.lang)})</option>`).join(""):'<option>Varsayılan</option>';
  const i=voices.findIndex(v=>/en-US/i.test(v.lang));if(i>=0)$("voice").value=i}
 if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
-function say(t,slow,pitch){
- if(!("speechSynthesis" in window))return;
- speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);
- u.lang="en-US";u.rate=+$("rate").value*(slow?.8:1);u.pitch=pitch||1;
- const v=voices[+$("voice").value];if(v)u.voice=v;speechSynthesis.speak(u)}
+let started=false;
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,8000)}
+function speakU(u){const s=window.speechSynthesis;if(!s){toast("Bu tarayıcı sesli okumayı desteklemiyor. Chrome ile aç.");return}
+ if(!voices.length)loadVoices();
+ const v=voices[+$("voice").value]||voices.find(x=>/en-US/i.test(x.lang))||voices.find(x=>/^en/i.test(x.lang));
+ if(v){u.voice=v;u.lang=v.lang}else u.lang="en-US";
+ u.onstart=()=>{started=true};
+ const oe=u.onerror;u.onerror=e=>{if(oe)oe(e);if(e.error!="interrupted"&&e.error!="canceled")toast("Ses çalınamadı ("+e.error+"). Üstteki Ses testi butonunu dene.")};
+ if(s.speaking||s.pending){s.cancel();setTimeout(()=>{s.resume();s.speak(u)},120)}else{s.resume();s.speak(u)}}
+function say(t,slow,pitch){const u=new SpeechSynthesisUtterance(t);u.rate=+$("rate").value*(slow?.8:1);u.pitch=pitch||1;speakU(u)}
 const REC=window.SpeechRecognition||window.webkitSpeechRecognition;
 function listen(btn,cb,noteEl){
  if(!REC){noteEl.textContent="Bu tarayıcıda ses tanıma yok. Sesli söyle, sonra yazıp kontrol et.";return}
@@ -654,8 +661,8 @@ function lemma(w){w=w.toLowerCase().replace(/[’']s$/,"").replace(/^[’'-]+|[�
 const GL={};for(const k in B.A)Object.assign(GL,B.A[k].w||{});
 function mean(w,p){const a=(B.A[p]||{}).w||{};for(const c of lemma(w)){if(st.words[c])return[c,st.words[c].m,1];if(a[c])return[c,a[c],0];if(GL[c])return[c,GL[c],0]}return[lemma(w)[0],"",0]}
 function markSaved(root){root.querySelectorAll(".wd").forEach(e=>{if(lemma(e.dataset.w).some(c=>st.words[c]))e.classList.add("sv")})}
-function sayQ(list,on){if(!window.speechSynthesis)return;speechSynthesis.cancel();let i=0;
- const nx=()=>{if(i>=list.length){on(-1);return}on(i);const u=new SpeechSynthesisUtterance(list[i].replace(/[“”]/g,""));u.lang="en-US";u.rate=+$("rate").value;const v=voices[+$("voice").value];if(v)u.voice=v;u.onend=()=>{i++;nx()};speechSynthesis.speak(u)};nx()}
+function sayQ(list,on){if(!window.speechSynthesis){toast("Bu tarayıcı sesli okumayı desteklemiyor.");return}let i=0;
+ const nx=()=>{if(i>=list.length){on(-1);return}on(i);const u=new SpeechSynthesisUtterance(list[i].replace(/[“”]/g,""));u.rate=+$("rate").value;u.onend=()=>{i++;nx()};u.onerror=e=>{if(e.error!="interrupted"&&e.error!="canceled"){i++;nx()}};speakU(u)};nx()}
 function wordSheet(w,ctx,p){const[k,m,saved]=mean(w,p),ws=$("ws");ws.hidden=false;
  ws.innerHTML=`<div class="row" style="justify-content:space-between"><span class="wbig">${esc(k)}</span><span class="row"><button class="btn sm" id="wsl">Dinle</button><button class="btn sm" id="wsx" aria-label="Kapat">Kapat</button></span></div>
  <label class="note">Anlamı<input id="wsm" value="${esc(m)}" placeholder="Anlamını yaz…"></label>
@@ -859,6 +866,7 @@ function tab(m){mode=m;D.mode=m;persist();const nb=document.querySelectorAll("#n
  $("ws").hidden=true;window.scrollTo(0,0);render()}
 function render(){stopT();window.speechSynthesis&&speechSynthesis.cancel();({book,words,today:todayV,scene,ek:ekMode,dict,mtg,deb,prof,grow,speed,talk})[mode]()}
 document.querySelectorAll("#nav [data-m]").forEach(b=>b.onclick=()=>tab(b.dataset.m));
+$("tst").onclick=()=>{started=false;say("Hello! If you can hear me, the sound is working.");setTimeout(()=>{if(!started)toast(window.speechSynthesis?"Ses başlamadı. Medya sesini aç; iPhone’da yan tuşla sessiz modu kapat. Android’de Ayarlar → Metin okuma (TTS) çıkışında İngilizce ses yüklü olmalı.":"Bu tarayıcı sesli okumayı desteklemiyor. Chrome ile aç.")},2500)};
 $("more").onclick=()=>{const o=$("nav").classList.toggle("more");$("more").setAttribute("aria-expanded",o)};
 $("prof").onchange=e=>setProf(e.target.value);profSel();stats();tab(mode);
 }
