@@ -468,7 +468,7 @@ function loadVoices(){voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v
  $("voice").innerHTML=voices.length?voices.map((v,i)=>`<option value="${i}">${esc(v.name.slice(0,28))} (${esc(v.lang)})</option>`).join(""):'<option>Varsayılan</option>';
  const i=voices.findIndex(v=>/en-US/i.test(v.lang));if(i>=0)$("voice").value=i}
 if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
-let started=false;
+let started=false;const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,8000)}
 function speakU(u){const s=window.speechSynthesis;if(!s){toast("Bu tarayıcı sesli okumayı desteklemiyor. Chrome ile aç.");return}
  if(!voices.length)loadVoices();
@@ -476,7 +476,10 @@ function speakU(u){const s=window.speechSynthesis;if(!s){toast("Bu tarayıcı se
  if(v){u.voice=v;u.lang=v.lang}else u.lang="en-US";
  u.onstart=()=>{started=true};
  const oe=u.onerror;u.onerror=e=>{if(oe)oe(e);if(e.error!="interrupted"&&e.error!="canceled")toast("Ses çalınamadı ("+e.error+"). Üstteki Ses testi butonunu dene.")};
+ window._u=u;
+ if(IOS){if(s.speaking||s.pending)s.cancel();s.speak(u);return}
  if(s.speaking||s.pending){s.cancel();setTimeout(()=>{s.resume();s.speak(u)},120)}else{s.resume();s.speak(u)}}
+document.addEventListener("click",function un(){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u);document.removeEventListener("click",un,true)},true);
 function say(t,slow,pitch){const u=new SpeechSynthesisUtterance(t);u.rate=+$("rate").value*(slow?.8:1);u.pitch=pitch||1;speakU(u)}
 const REC=window.SpeechRecognition||window.webkitSpeechRecognition;
 function listen(btn,cb,noteEl){
